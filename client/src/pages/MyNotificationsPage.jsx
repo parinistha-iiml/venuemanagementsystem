@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { fetchNotifications } from "../lib/apiClient.js";
 import { getAcknowledgedIds } from "../lib/notificationTracking.js";
+import Layout from "../components/Layout.jsx";
 import { Card } from "../components/ui/index.js";
 import { Spinner } from "../components/ui/Spinner.jsx";
 
@@ -32,42 +33,44 @@ export default function MyNotificationsPage() {
   const acknowledged = user ? getAcknowledgedIds(user.id) : new Set();
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-1">My Notifications</h1>
-      <p className="text-blue-200/60 text-sm mb-6">
-        A log of every notification sent to you — same content as the emails.
-      </p>
+    <Layout>
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-2xl font-bold text-white mb-1">My Notifications</h1>
+        <p className="text-blue-200/60 text-sm mb-6">
+          A log of every notification sent to you — same content as the emails.
+        </p>
 
-      {loading && <Spinner label="Loading notifications…" />}
-      {error && <p className="text-red-300 text-sm">{error}</p>}
+        {loading && <Spinner label="Loading notifications…" />}
+        {error && <p className="text-red-300 text-sm">{error}</p>}
 
-      {!loading && !error && notifications.length === 0 && (
-        <Card hover={false}>
-          <p className="text-blue-200/60 text-sm">No notifications yet.</p>
-        </Card>
-      )}
+        {!loading && !error && notifications.length === 0 && (
+          <Card hover={false}>
+            <p className="text-blue-200/60 text-sm">No notifications yet.</p>
+          </Card>
+        )}
 
-      <div className="space-y-3">
-        {notifications.map((n) => {
-          const isUnread = !acknowledged.has(n.id);
-          return (
-            <Card key={n.id} hover={false} className={isUnread ? "border-blue-500/30" : ""}>
-              <div className="flex items-start justify-between gap-2">
-                <p className="font-medium text-white">{n.subject}</p>
-                {isUnread && (
-                  <span className="text-[10px] uppercase tracking-wide text-blue-300 bg-blue-600/20 px-1.5 py-0.5 rounded shrink-0">
-                    New
-                  </span>
-                )}
-              </div>
-              <p className="text-blue-200/60 text-sm mt-1 whitespace-pre-line">{n.text}</p>
-              <p className="text-blue-300/40 text-[10px] mt-2">
-                {new Date(n.createdAt).toLocaleString()}
-              </p>
-            </Card>
-          );
-        })}
+        <div className="space-y-3">
+          {notifications.map((n) => {
+            const isUnread = !acknowledged.has(n.id);
+            return (
+              <Card key={n.id} hover={false} className={isUnread ? "border-blue-500/30" : ""}>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-medium text-white">{n.subject}</p>
+                  {isUnread && (
+                    <span className="text-[10px] uppercase tracking-wide text-blue-300 bg-blue-600/20 px-1.5 py-0.5 rounded shrink-0">
+                      New
+                    </span>
+                  )}
+                </div>
+                <p className="text-blue-200/60 text-sm mt-1 whitespace-pre-line">{n.text}</p>
+                <p className="text-blue-300/40 text-[10px] mt-2">
+                  {new Date(n.createdAt).toLocaleString()}
+                </p>
+              </Card>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </Layout>
   );
 }

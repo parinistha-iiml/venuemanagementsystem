@@ -95,29 +95,6 @@ export default function Layout({ children }) {
         </nav>
 
         {/* User info */}
-        <div className="p-4 border-t border-white/10">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-md">
-              {user?.name?.charAt(0) || "?"}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-medium truncate">{user?.name}</p>
-              <div className="flex items-center gap-1 mt-0.5">
-                <Badge status={user?.role} className="text-[10px] py-0 px-1.5" />
-                {user?.approverTier && (
-                  <span className="text-[10px] text-blue-300/60 font-mono">T{user.approverTier}</span>
-                )}
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            id="logout-btn"
-            className="w-full px-3 py-1.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition text-left"
-          >
-            Sign Out
-          </button>
-        </div>
       </aside>
 
       {/* Main column: sticky header + content */}
@@ -140,6 +117,15 @@ export default function Layout({ children }) {
                 <p className="text-blue-300/50 text-xs truncate">{user?.email}</p>
               </div>
             </div>
+            {/* Role banner */}
+          {user?.role && (
+            <div className="px-4 md:px-8 pb-2">
+              <div className="text-[11px] text-blue-200/70 bg-white/5 border border-white/10 rounded-md px-3 py-1 inline-flex items-center gap-1.5">
+                <Badge status={user.role} className="text-[10px] py-0 px-1.5" />
+                <span className="truncate">{ROLE_BANNER_COPY[user.role]}</span>
+              </div>
+            </div>
+          )}
 
             <div className="flex items-center gap-3 shrink-0">
               <div className="hidden sm:flex items-center gap-2">
@@ -151,16 +137,20 @@ export default function Layout({ children }) {
               {showBell && <NotificationBell />}
             </div>
           </div>
-
-          {/* Role banner */}
-          {user?.role && (
-            <div className="px-4 md:px-8 pb-2">
-              <div className="text-[11px] text-blue-200/70 bg-white/5 border border-white/10 rounded-md px-3 py-1 inline-flex items-center gap-1.5">
-                <Badge status={user.role} className="text-[10px] py-0 px-1.5" />
-                <span className="truncate">{ROLE_BANNER_COPY[user.role]}</span>
-              </div>
+          <div className="p-4 border-t border-white/10">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-md">
+              {user?.name?.charAt(0) || "?"}
             </div>
-          )}
+          </div>
+          <button
+            onClick={handleLogout}
+            id="logout-btn"
+            className="w-full px-3 py-1.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition text-left"
+          >
+            Sign Out
+          </button>
+        </div>
         </header>
 
         {/* Main content */}
