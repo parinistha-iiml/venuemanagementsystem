@@ -6,9 +6,9 @@ import helmet from "helmet";
 import cors from "cors";
 import compression from "compression";
 
-import authRouter from "./routes/auth.js";
-import apiRouter from "./routes/api.js";
-import * as publicController from "./controllers/publicController.js";
+import authRouter from "../server/routes/auth.js";
+import apiRouter from "../server/routes/api.js";
+import * as publicController from "../server/controllers/publicController.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
