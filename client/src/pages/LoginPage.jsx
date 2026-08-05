@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { getRoleHome } from "../lib/roleHome.js";
 import { Button } from "../components/ui/Button.jsx";
 
-const DEFAULT_GOOGLE_CLIENT_ID = "1041940225576-s693gmk83i92qk41ta6n1o8kaejiujrv.apps.googleusercontent.com";
+const DEFAULT_GOOGLE_CLIENT_ID = "";
 
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();

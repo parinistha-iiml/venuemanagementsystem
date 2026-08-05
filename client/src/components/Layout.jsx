@@ -2,19 +2,21 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Badge } from "./ui/Badge.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 
 const NAV_ITEMS = {
   BOOKER: [
     { to: "/dashboard", label: "My Bookings", icon: "📋" },
     { to: "/search", label: "Search Venues", icon: "🔍" },
+    { to: "/notifications", label: "Notifications", icon: "🔔" },
   ],
   APPROVER: [
-    { to: "/dashboard", label: "My Bookings", icon: "📋" },
-    { to: "/search", label: "Search Venues", icon: "🔍" },
     { to: "/approvals", label: "Approvals", icon: "✅" },
+    { to: "/notifications", label: "Notifications", icon: "🔔" },
   ],
   ADMIN: [
-    { to: "/admin/venues", label: "Venue Management", icon: "✅" },
+    { to: "/admin/venues", label: "Venue Management", icon: "🔍"  },
+    { to: "/admin/venues", label: "Approval Chains", icon: "✅" },
     { to: "/admin", label: "Admin", icon: "⚙️" },
     { to: "/admin/users", label: "Users", icon: "👥" },
   ],
@@ -42,14 +44,31 @@ export default function Layout({ children }) {
             <p className="text-blue-300/50 text-xs">{user?.name} ({user?.role})</p>
           </div>
         </div>
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 text-blue-200 hover:text-white rounded-lg border border-white/10"
-          aria-label="Toggle menu"
-        >
-          {mobileMenuOpen ? "✕" : "☰"}
-        </button>
+        <div className="flex items-center gap-2">
+          {(user?.role === "BOOKER" || user?.role === "APPROVER") && <NotificationBell />}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 text-blue-200 hover:text-white rounded-lg border border-white/10"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? "✕" : "☰"}
+          </button>
+        </div>
       </header>
+
+      {/* Floating notification bell (Booker/Approver only, desktop) */}
+      {(user?.role === "BOOKER" || user?.role === "APPROVER") && (
+        <div className="hidden md:block fixed top-6 right-6 z-50">
+          <NotificationBell />
+        </div>
+      )}
+
+      {/* Floating notification bell (Booker/Approver only, desktop) */}
+      {(user?.role === "BOOKER" || user?.role === "APPROVER") && (
+        <div className="hidden md:block fixed top-6 right-6 z-50">
+          <NotificationBell />
+        </div>
+      )}
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (

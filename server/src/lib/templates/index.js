@@ -20,8 +20,10 @@ export const templates = {
 };
 
 // Renders a notification_outbox row's email. This is the delivery worker's
-// entry point (US-C4, outboxWorker.js — not built in this iteration).
-// Business logic never calls this; it only ever writes rows to the outbox.
+// entry point (US-C4, outboxWorker.js) -- also reused by
+// notificationController.js so the in-app notification bell shows the exact
+// same content as the email, without a second copy of the copy.
+// Business logic never calls this directly; it only ever writes rows to the outbox.
 export function renderNotification(templateKey, payload) {
   const template = templates[templateKey];
   if (!template) {

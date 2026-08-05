@@ -1,23 +1,26 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { fetchVenues, fetchUsers, fetchAuditLogs } from "../lib/apiClient.js";
+import { fetchVenues, fetchUsers, fetchAuditLogs, fetchUtilizationMetrics } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
 import { Card, Spinner } from "../components/ui/index.js";
+import UtilizationChart from "../components/UtilizationChart.jsx";
 
 export default function AdminOverviewPage() {
   const [venues, setVenues] = useState([]);
   const [users, setUsers] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
+  const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const loadData = async () => {
     try {
       setLoading(true);
-      const [venuesData, usersData, logsData] = await Promise.all([
+      const [venuesData, usersData, logsData, metricsData] = await Promise.all([
         fetchVenues(),
         fetchUsers(),
         fetchAuditLogs().catch(() => []),
+        fetchUtilizationMetrics().catch(() => null),
       ]);
       // GET /api/venues wraps its payload as { venues: [...] }, unlike
       // /api/users and /api/audit-logs which return bare arrays — unwrap it
@@ -27,6 +30,7 @@ export default function AdminOverviewPage() {
       setVenues(Array.isArray(venuesList) ? venuesList : []);
       setUsers(Array.isArray(usersData) ? usersData : []);
       setAuditLogs(Array.isArray(logsData) ? logsData : []);
+      setMetrics(metricsData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -42,6 +46,13 @@ export default function AdminOverviewPage() {
   const adminCount = users.filter((u) => u.role === "ADMIN").length;
   const bookerCount = users.filter((u) => u.role === "BOOKER").length;
 
+  // Utilization metrics only return venueId, not names -- build the lookup
+  // from the venues we already fetched rather than changing the API.
+  const venueNameById = venues.reduce((acc, v) => {
+    acc[v.id] = v.name;
+    return acc;
+  }, {});
+
   const fmtTime = (dt) => new Date(dt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" });
 
   return (
@@ -50,7 +61,7 @@ export default function AdminOverviewPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">Admin Hub</h1>
           <p className="text-blue-200/60 mt-1">
-            System overview, venue registry, audit trail, and user management
+            System overview, utilization metrics, audit trail, and user management
           </p>
         </div>
 
@@ -102,7 +113,7 @@ export default function AdminOverviewPage() {
             </div>
 
             {/* Quick Nav Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link to="/admin/users">
                 <Card className="hover:border-blue-500/40 group cursor-pointer p-6">
                   <div className="flex items-center gap-4">
@@ -132,12 +143,44 @@ export default function AdminOverviewPage() {
                         Venue Management
                       </h3>
                       <p className="text-blue-200/60 text-sm mt-1">
-                        Add, edit, or remove campus venues and their approval chains.
+                        Add, edit, or remove campus venues.
                       </p>
                     </div>
                   </div>
                 </Card>
               </Link>
+
+              <Link to="/admin/approval-chains">
+                <Card className="hover:border-amber-500/40 group cursor-pointer p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                      🔗
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-white group-hover:text-amber-300 transition">
+                        Approval Chains
+                      </h3>
+                      <p className="text-blue-200/60 text-sm mt-1">
+                        Configure approver tiers and escalation windows.
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              </Link>
+            </div>
+
+            {/* Utilization Metrics */}
+            <div className="space-y-3">
+              <h2 className="text-lg font-bold text-white">Utilization Metrics</h2>
+              <Card hover={false}>
+                {metrics ? (
+                  <UtilizationChart metrics={metrics} venueNameById={venueNameById} />
+                ) : (
+                  <p className="text-blue-200/50 text-sm italic">
+                    Utilization metrics are unavailable right now.
+                  </p>
+                )}
+              </Card>
             </div>
 
             {/* System Audit Log Feed */}
@@ -169,45 +212,6 @@ export default function AdminOverviewPage() {
                     ))}
                   </div>
                 )}
-              </Card>
-            </div>
-
-            {/* Venue Registry Summary Table */}
-            <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white">Campus Venue Registry</h2>
-              <Card hover={false} className="p-0 overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-white/10 bg-white/5">
-                      <th className="text-left p-4 text-blue-200/60 font-medium">Venue Name</th>
-                      <th className="text-left p-4 text-blue-200/60 font-medium">Location</th>
-                      <th className="text-left p-4 text-blue-200/60 font-medium">Capacity</th>
-                      <th className="text-left p-4 text-blue-200/60 font-medium">Type</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {venues.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="p-6 text-center text-blue-200/50 text-sm italic">
-                          No venues registered yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      venues.map((v) => (
-                        <tr key={v.id} className="border-b border-white/5 hover:bg-white/5 transition">
-                          <td className="p-4 text-white font-medium">{v.name}</td>
-                          <td className="p-4 text-blue-200/60">📍 {v.location}</td>
-                          <td className="p-4 text-blue-200/60">👥 {v.capacity} seats</td>
-                          <td className="p-4">
-                            <span className="px-2.5 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/30">
-                              {v.type}
-                            </span>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
               </Card>
             </div>
           </>

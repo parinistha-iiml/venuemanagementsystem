@@ -1,10 +1,13 @@
 import { Router } from "express";
 import { authenticate, requireAdmin } from "../middleware/authMiddleware.js";
+import { requireCronSecret } from "../middleware/cronAuth.js";
 
 import * as bookingController from "../controllers/bookingController.js";
 import * as venueController from "../controllers/venueController.js";
 import * as adminController from "../controllers/adminController.js";
+import * as notificationController from "../controllers/notificationController.js";
 import { pendingApprovals, approveBooking } from "../controllers/approvalController.js";
+import { processOutbox } from "../lib/outboxWorker.js";
 
 const router = Router();
 
@@ -87,5 +90,22 @@ router.post("/venues", authenticate, requireAdmin, venueController.createVenue);
 router.patch("/venues/:id", authenticate, requireAdmin, venueController.patchVenue);
 router.delete("/venues/:id", authenticate, requireAdmin, venueController.deleteVenue);
 router.get("/venues/:id/availability", authenticate, venueController.getVenueAvailability);
+
+// ==========================================
+// NOTIFICATIONS (US-C4 in-app bell)
+// ==========================================
+router.get("/notifications", authenticate, notificationController.listNotifications);
+
+// ==========================================
+// CRON (Vercel Cron -> outbox delivery worker)
+// ==========================================
+router.get("/cron/process-outbox", requireCronSecret, async (req, res, next) => {
+  try {
+    const result = await processOutbox();
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
 
 export default router;

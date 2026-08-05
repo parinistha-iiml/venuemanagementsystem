@@ -193,6 +193,14 @@ export async function fetchAuditLogs() {
   return request(`${API_BASE}/admin/logs`);
 }
 
+export async function fetchUtilizationMetrics(startDate, endDate) {
+  const params = new URLSearchParams();
+  if (startDate) params.set("startDate", startDate);
+  if (endDate) params.set("endDate", endDate);
+  const qs = params.toString();
+  return request(`${API_BASE}/admin/metrics/utilization${qs ? `?${qs}` : ""}`);
+}
+
 export async function fetchApprovalChains() {
   return request(`${API_BASE}/admin/approval-chains`);
 }
@@ -209,6 +217,11 @@ export async function updateApprovalChain(chainId, data) {
     method: "PATCH",
     body: JSON.stringify(data),
   });
+}
+
+// ── Notifications ──
+export async function fetchNotifications() {
+  return request(`${API_BASE}/notifications`);
 }
 
 // ── Public ──

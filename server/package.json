@@ -21,6 +21,7 @@
     "google-auth-library": "^11.0.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^6.9.14",
     "shared": "*",
     "swagger-ui-express": "^5.0.0",
     "yamljs": "^0.3.0"
