@@ -15,11 +15,16 @@ const NAV_ITEMS = {
     { to: "/notifications", label: "Notifications", icon: "🔔" },
   ],
   ADMIN: [
-    { to: "/admin/venues", label: "Venue Management", icon: "🔍"  },
-    { to: "/admin/venues", label: "Approval Chains", icon: "✅" },
+    { to: "/admin/venues", label: "Customize Venues", icon: "🏢" },
     { to: "/admin", label: "Admin", icon: "⚙️" },
     { to: "/admin/users", label: "Users", icon: "👥" },
   ],
+};
+
+const ROLE_BANNER_COPY = {
+  ADMIN: "Admin access — full control over venues, chains & users",
+  APPROVER: "Approver access — review and act on booking requests",
+  BOOKER: "Booker access — search venues and manage your bookings",
 };
 
 export default function Layout({ children }) {
@@ -27,6 +32,7 @@ export default function Layout({ children }) {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navItems = NAV_ITEMS[user?.role] || NAV_ITEMS.BOOKER;
+  const showBell = user?.role === "BOOKER" || user?.role === "APPROVER";
 
   const handleLogout = () => {
     logout();
@@ -35,41 +41,6 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 flex flex-col md:flex-row">
-      {/* Mobile Header Bar */}
-      <header className="md:hidden flex items-center justify-between p-4 border-b border-white/10 backdrop-blur-xl bg-white/5 text-white sticky top-0 z-40">
-        <div className="flex items-center gap-3">
-          <span className="text-xl">🏛</span>
-          <div>
-            <h2 className="font-bold text-sm">Venue Booking</h2>
-            <p className="text-blue-300/50 text-xs">{user?.name} ({user?.role})</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {(user?.role === "BOOKER" || user?.role === "APPROVER") && <NotificationBell />}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-blue-200 hover:text-white rounded-lg border border-white/10"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? "✕" : "☰"}
-          </button>
-        </div>
-      </header>
-
-      {/* Floating notification bell (Booker/Approver only, desktop) */}
-      {(user?.role === "BOOKER" || user?.role === "APPROVER") && (
-        <div className="hidden md:block fixed top-6 right-6 z-50">
-          <NotificationBell />
-        </div>
-      )}
-
-      {/* Floating notification bell (Booker/Approver only, desktop) */}
-      {(user?.role === "BOOKER" || user?.role === "APPROVER") && (
-        <div className="hidden md:block fixed top-6 right-6 z-50">
-          <NotificationBell />
-        </div>
-      )}
-
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
         <div
@@ -149,10 +120,52 @@ export default function Layout({ children }) {
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="flex-1 p-4 md:p-8 overflow-x-hidden">
-        {children}
-      </main>
+      {/* Main column: sticky header + content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/5 border-b border-white/10">
+          <div className="flex items-center justify-between gap-3 px-4 md:px-8 py-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 text-blue-200 hover:text-white rounded-lg border border-white/10 shrink-0"
+                aria-label="Toggle menu"
+              >
+                {mobileMenuOpen ? "✕" : "☰"}
+              </button>
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-md shrink-0">
+                {user?.name?.charAt(0) || "?"}
+              </div>
+              <div className="min-w-0">
+                <p className="text-white text-sm font-medium truncate">{user?.name}</p>
+                <p className="text-blue-300/50 text-xs truncate">{user?.email}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="hidden sm:flex items-center gap-2">
+                <Badge status={user?.role} className="text-[10px]" />
+                {user?.approverTier && (
+                  <span className="text-[10px] text-blue-300/60 font-mono">Tier {user.approverTier}</span>
+                )}
+              </div>
+              {showBell && <NotificationBell />}
+            </div>
+          </div>
+
+          {/* Role banner */}
+          {user?.role && (
+            <div className="px-4 md:px-8 pb-2">
+              <div className="text-[11px] text-blue-200/70 bg-white/5 border border-white/10 rounded-md px-3 py-1 inline-flex items-center gap-1.5">
+                <Badge status={user.role} className="text-[10px] py-0 px-1.5" />
+                <span className="truncate">{ROLE_BANNER_COPY[user.role]}</span>
+              </div>
+            </div>
+          )}
+        </header>
+
+        {/* Main content */}
+        <main className="flex-1 p-4 md:p-8 overflow-x-hidden">{children}</main>
+      </div>
     </div>
   );
 }

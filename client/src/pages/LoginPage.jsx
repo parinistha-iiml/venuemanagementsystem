@@ -14,12 +14,23 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showDevLogin, setShowDevLogin] = useState(false);
+  const [ssoUnavailable, setSsoUnavailable] = useState(false);
   const googleBtnRef = useRef(null);
 
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
-    if (!clientId) return;
+    // Previously this just returned silently when the client ID was
+    // missing, leaving the "Loading Google SSO…" placeholder on screen
+    // forever with no indication anything was wrong. Surface it instead.
+    if (!clientId) {
+      console.error(
+        "Google SSO is not configured: VITE_GOOGLE_CLIENT_ID is missing. " +
+          "Set it in client/.env (local) or the Vercel project's environment variables."
+      );
+      setSsoUnavailable(true);
+      return;
+    }
 
     const handleCredentialResponse = async (response) => {
       setError("");
@@ -35,6 +46,7 @@ export default function LoginPage() {
     };
 
     let checkCount = 0;
+    let interval;
     const initGoogle = () => {
       if (window.google?.accounts?.id && googleBtnRef.current) {
         try {
@@ -53,8 +65,10 @@ export default function LoginPage() {
             logo_alignment: "left",
             width: 300,
           });
+          setSsoUnavailable(false);
         } catch (err) {
           console.error("GIS initialization error:", err);
+          setSsoUnavailable(true);
         }
       }
     };
@@ -62,17 +76,23 @@ export default function LoginPage() {
     if (window.google?.accounts?.id) {
       initGoogle();
     } else {
-      const interval = setInterval(() => {
+      interval = setInterval(() => {
         checkCount += 1;
         if (window.google?.accounts?.id) {
           initGoogle();
           clearInterval(interval);
         } else if (checkCount > 20) {
+          // ~5s of polling with no window.google.accounts.id means the
+          // https://accounts.google.com/gsi/client script failed to load
+          // (blocked, offline, or network error) — stop spinning forever
+          // and tell the person instead.
+          console.error("Google Identity Services script did not load in time.");
+          setSsoUnavailable(true);
           clearInterval(interval);
         }
       }, 250);
-      return () => clearInterval(interval);
     }
+    return () => interval && clearInterval(interval);
   }, [clientId, loginWithGoogle, navigate]);
 
   const handleDevSubmit = async (e) => {
@@ -122,9 +142,20 @@ export default function LoginPage() {
             </p>
 
             <div className="flex justify-center min-h-[44px] items-center">
-              <div ref={googleBtnRef} id="google-login-btn" className="w-full flex justify-center">
+              <div
+                ref={googleBtnRef}
+                id="google-login-btn"
+                className={`w-full flex justify-center ${ssoUnavailable ? "hidden" : ""}`}
+              >
                 <span className="text-xs text-blue-300/40 animate-pulse">Loading Google SSO…</span>
               </div>
+              {ssoUnavailable && (
+                <div className="w-full p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-200 text-xs text-left">
+                  Google Sign-In is unavailable right now — it may be blocked by your network/browser, or
+                  the app isn&apos;t configured with a Google client ID. Use Development / Testing Sign-In
+                  below in the meantime.
+                </div>
+              )}
             </div>
 
             <p className="text-xs text-blue-300/50">
