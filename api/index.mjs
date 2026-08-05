@@ -48,7 +48,7 @@ app.use([authPrefix, apiPrefix], (req, res) => {
 });
 
 app.use(basePath, express.static(clientDist));
-app.get("*", (req, res, next) => {
+app.use((req, res, next) => {
   res.sendFile(path.join(clientDist, "index.html"), (err) => {
     if (err) {
       if (err.code === "ENOENT") {
