@@ -4,7 +4,10 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = "max-w-lg" 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
       <div
         className={`backdrop-blur-xl bg-slate-900/95 border border-white/20 rounded-2xl shadow-2xl w-full ${maxWidth} p-6 overflow-hidden`}
         onClick={(e) => e.stopPropagation()}

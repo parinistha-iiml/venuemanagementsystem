@@ -1,11 +1,92 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { fetchPublicAvailability } from "../lib/apiClient.js";
-import { Button, Card, Badge, Spinner } from "../components/ui/index.js";
+import { Button, Card, Spinner } from "../components/ui/index.js";
+import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
+
+const TYPE_ICONS = {
+  classroom: "🏫",
+  auditorium: "🎭",
+  "seminar-room": "🧑‍🏫",
+  "seminar room": "🧑‍🏫",
+  lab: "🔬",
+  laboratory: "🔬",
+  conference: "💼",
+  "conference-room": "💼",
+  hall: "🏟",
+  courtyard: "🌳",
+  sports: "🏸",
+};
+const DEFAULT_ICON = "🏛";
+
+const CARD_GRADIENTS = [
+  "from-blue-500/40 to-indigo-600/40",
+  "from-purple-500/40 to-pink-600/40",
+  "from-emerald-500/40 to-teal-600/40",
+  "from-amber-500/40 to-orange-600/40",
+  "from-rose-500/40 to-red-600/40",
+  "from-cyan-500/40 to-blue-600/40",
+];
+
+// Deterministic pick so the same venue always gets the same placeholder look,
+// instead of a random one flickering between re-renders.
+function hashString(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function VenueImagePlaceholder({ type, name }) {
+  const key = type || name || "venue";
+  const gradient = CARD_GRADIENTS[hashString(key) % CARD_GRADIENTS.length];
+  const icon = TYPE_ICONS[(type || "").toLowerCase()] || DEFAULT_ICON;
+  return (
+    <div
+      className={`h-32 w-full bg-gradient-to-br ${gradient} flex items-center justify-center border-y border-white/10`}
+    >
+      <span className="text-5xl drop-shadow-lg" aria-hidden="true">
+        {icon}
+      </span>
+    </div>
+  );
+}
+
+function VenueCard({ venue, onShowBookings }) {
+  const count = venue.bookings.length;
+  return (
+    <Card hover={false} className="p-0 overflow-hidden flex flex-col">
+      <div className="p-4 pb-2">
+        <p className="text-white font-semibold text-base leading-snug truncate">{venue.name}</p>
+        <p className="text-blue-300/50 text-xs mt-0.5 capitalize truncate">{venue.type || "Venue"}</p>
+      </div>
+
+      <VenueImagePlaceholder type={venue.type} name={venue.name} />
+
+      <div className="p-4 pt-3 flex-1 flex items-center">
+        {count === 0 ? (
+          <span className="text-emerald-300/80 text-sm">✓ No bookings in this range</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onShowBookings(venue)}
+            className="text-sm text-blue-300 hover:text-white transition inline-flex items-center gap-1.5"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
+            <span className="underline decoration-blue-400/40 underline-offset-2">
+              {count} booking{count === 1 ? "" : "s"} upcoming
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
+        )}
+      </div>
+    </Card>
+  );
+}
 
 export default function PublicBoardPage() {
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [activeVenue, setActiveVenue] = useState(null); // venue object shown in the modal, or null
 
   const today = new Date().toISOString().slice(0, 10);
   const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
@@ -32,12 +113,32 @@ export default function PublicBoardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const fmt = (dt) => new Date(dt).toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric" });
-  const fmtT = (dt) => new Date(dt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  // Flat per-slot API response -> one card per venue, with its busy slots
+  // collapsed into a bookings list.
+  const venues = useMemo(() => {
+    const byId = new Map();
+    for (const s of slots) {
+      if (!byId.has(s.venueId)) {
+        byId.set(s.venueId, {
+          id: s.venueId,
+          name: s.venueName || s.venueId,
+          type: s.venueType,
+          bookings: [],
+        });
+      }
+      if (s.busy) {
+        byId.get(s.venueId).bookings.push(s.timeslot);
+      }
+    }
+    return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [slots]);
+
+  // Keep the open modal's data in sync if the underlying slots reload.
+  const activeVenueData = activeVenue ? venues.find((v) => v.id === activeVenue.id) : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-6xl mx-auto space-y-6">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl mb-3 shadow-lg">
             <span className="text-white text-xl">🏛</span>
@@ -78,31 +179,16 @@ export default function PublicBoardPage() {
 
         {loading && <Spinner label="Checking venue availability…" />}
 
-        {!loading && slots.length === 0 && !error && (
+        {!loading && venues.length === 0 && !error && (
           <Card className="text-center py-16">
             <p className="text-blue-200/60">No availability records found for this date range</p>
           </Card>
         )}
 
-        {!loading && slots.length > 0 && (
-          <div className="grid gap-3">
-            {slots.map((s, i) => (
-              <div
-                key={i}
-                className={`backdrop-blur-xl border rounded-xl p-4 flex items-center justify-between transition ${
-                  s.busy ? "bg-red-500/10 border-red-500/20" : "bg-emerald-500/10 border-emerald-500/20"
-                }`}
-              >
-                <div>
-                  <p className="text-white font-medium text-lg">{s.venueName || s.venueId}</p>
-                  <p className="text-blue-200/60 text-sm mt-0.5">
-                    📅 {fmt(s.timeslot.startAt)} &middot; {fmtT(s.timeslot.startAt)} – {fmtT(s.timeslot.endAt)}
-                  </p>
-                </div>
-                <Badge variant={s.busy ? "REJECTED" : "APPROVED"}>
-                  {s.busy ? "Booked" : "Available"}
-                </Badge>
-              </div>
+        {!loading && venues.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {venues.map((venue) => (
+              <VenueCard key={venue.id} venue={venue} onShowBookings={setActiveVenue} />
             ))}
           </div>
         )}
@@ -113,6 +199,13 @@ export default function PublicBoardPage() {
           </a>
         </div>
       </div>
+
+      <VenueBookingsModal
+        venue={activeVenueData}
+        startDate={startDate}
+        endDate={endDate}
+        onClose={() => setActiveVenue(null)}
+      />
     </div>
   );
 }

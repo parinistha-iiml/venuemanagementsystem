@@ -140,28 +140,10 @@ export default function AdminOverviewPage() {
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition">
-                        Venue Management
+                        Customize Venues
                       </h3>
                       <p className="text-blue-200/60 text-sm mt-1">
-                        Add, edit, or remove campus venues.
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              </Link>
-
-              <Link to="/admin/approval-chains">
-                <Card className="hover:border-amber-500/40 group cursor-pointer p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                      🔗
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-amber-300 transition">
-                        Approval Chains
-                      </h3>
-                      <p className="text-blue-200/60 text-sm mt-1">
-                        Configure approver tiers and escalation windows.
+                        Add, edit, or remove venues, and configure the approval chains they route through.
                       </p>
                     </div>
                   </div>
