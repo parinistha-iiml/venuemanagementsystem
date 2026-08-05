@@ -9,7 +9,7 @@
     }
   },
   "crons": [
-    { "path": "/api/cron/process-outbox", "schedule": "*/5 * * * *" }
+    { "path": "/api/cron/process-outbox", "schedule": "30 14 * * *" }
   ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/index" },
