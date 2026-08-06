@@ -1,204 +1,149 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { fetchVenues, fetchUsers, fetchAuditLogs, fetchUtilizationMetrics } from "../lib/apiClient.js";
-import Layout from "../components/Layout.jsx";
-import { Card, Spinner } from "../components/ui/index.js";
-import UtilizationChart from "../components/UtilizationChart.jsx";
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
+import { Badge } from "./ui/Badge.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 
-export default function AdminOverviewPage() {
-  const [venues, setVenues] = useState([]);
-  const [users, setUsers] = useState([]);
-  const [auditLogs, setAuditLogs] = useState([]);
-  const [metrics, setMetrics] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+const NAV_ITEMS = {
+  BOOKER: [
+    { to: "/dashboard", label: "My Bookings", icon: "📋" },
+    { to: "/search", label: "Search Venues", icon: "🔍" },
+    { to: "/notifications", label: "Notifications", icon: "🔔" },
+  ],
+  APPROVER: [
+    { to: "/approvals", label: "Approvals", icon: "✅" },
+    { to: "/notifications", label: "Notifications", icon: "🔔" },
+  ],
+  ADMIN: [
+    { to: "/admin/venues", label: "Customize Venues", icon: "🏢" },
+    { to: "/admin", label: "Admin", icon: "⚙️" },
+    { to: "/admin/users", label: "Users", icon: "👥" },
+  ],
+};
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [venuesData, usersData, logsData, metricsData] = await Promise.all([
-        fetchVenues(),
-        fetchUsers(),
-        fetchAuditLogs().catch(() => []),
-        fetchUtilizationMetrics().catch(() => null),
-      ]);
-      // GET /api/venues wraps its payload as { venues: [...] }, unlike
-      // /api/users and /api/audit-logs which return bare arrays — unwrap it
-      // here. Array.isArray guard keeps this safe even if the response
-      // shape ever changes or the request partially fails.
-      const venuesList = Array.isArray(venuesData) ? venuesData : venuesData?.venues;
-      setVenues(Array.isArray(venuesList) ? venuesList : []);
-      setUsers(Array.isArray(usersData) ? usersData : []);
-      setAuditLogs(Array.isArray(logsData) ? logsData : []);
-      setMetrics(metricsData);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+export default function Layout({ children }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navItems = NAV_ITEMS[user?.role] || NAV_ITEMS.BOOKER;
+  const showBell = user?.role === "BOOKER" || user?.role === "APPROVER";
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const approverCount = users.filter((u) => u.role === "APPROVER").length;
-  const adminCount = users.filter((u) => u.role === "ADMIN").length;
-  const bookerCount = users.filter((u) => u.role === "BOOKER").length;
-
-  // Utilization metrics only return venueId, not names -- build the lookup
-  // from the venues we already fetched rather than changing the API.
-  const venueNameById = venues.reduce((acc, v) => {
-    acc[v.id] = v.name;
-    return acc;
-  }, {});
-
-  const fmtTime = (dt) => new Date(dt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" });
-
   return (
-    <Layout>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Admin Hub</h1>
-          <p className="text-blue-200/60 mt-1">
-            System overview, utilization metrics, audit trail, and user management
-          </p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 flex flex-col md:flex-row">
+      {/* Mobile Drawer Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar Navigation */}
+      <aside
+        className={`w-64 border-r border-white/10 backdrop-blur-xl bg-slate-900/95 md:bg-white/5 flex flex-col transition-all duration-300 fixed md:static inset-y-0 left-0 z-50 ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
+      >
+        <div className="p-6 border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
+              <span className="text-white text-lg">🏛</span>
+            </div>
+            <div>
+              <h2 className="text-white font-bold text-sm">Venue Booking</h2>
+              <p className="text-blue-300/50 text-xs">IIM Lucknow</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setMobileMenuOpen(false)}
+            className="md:hidden text-blue-300 hover:text-white p-1"
+          >
+            ✕
+          </button>
         </div>
 
-        {error && (
-          <div className="p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200">
-            {error}
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/admin" || item.to === "/dashboard"}
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
+                  isActive
+                    ? "bg-blue-600/30 text-white border border-blue-500/30 font-medium shadow-sm"
+                    : "text-blue-200/60 hover:text-white hover:bg-white/5"
+                }`
+              }
+            >
+              <span>{item.icon}</span>
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* User info */}
+        <div className="p-4 border-t border-white/10">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-md">
+              {user?.name?.charAt(0) || "?"}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-white text-sm font-medium truncate">{user?.name}</p>
+              <div className="flex items-center gap-1 mt-0.5">
+                <Badge status={user?.role} className="text-[10px] py-0 px-1.5" />
+                {user?.approverTier && (
+                  <span className="text-[10px] text-blue-300/60 font-mono">T{user.approverTier}</span>
+                )}
+              </div>
+            </div>
           </div>
-        )}
+          <button
+            onClick={handleLogout}
+            id="logout-btn"
+            className="w-full px-3 py-1.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition text-left"
+          >
+            Sign Out
+          </button>
+        </div>
+      </aside>
 
-        {loading ? (
-          <Spinner label="Loading administration overview…" />
-        ) : (
-          <>
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
-                  Total Venues
-                </p>
-                <h3 className="text-3xl font-bold text-white mt-1">{venues.length}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">Active campus spaces</p>
-              </Card>
+      {/* Main column: sticky header + content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/5 border-b border-white/10">
+          <div className="flex items-center justify-between gap-3 px-4 md:px-8 py-3">
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 text-blue-200 hover:text-white rounded-lg border border-white/10 shrink-0"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? "✕" : "☰"}
+            </button>
 
-              <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
-                  Registered Users
-                </p>
-                <h3 className="text-3xl font-bold text-white mt-1">{users.length}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">
-                  {bookerCount} Bookers &middot; {approverCount} Approvers
-                </p>
-              </Card>
-
-              <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
-                  Approver Tiers
-                </p>
-                <h3 className="text-3xl font-bold text-amber-400 mt-1">{approverCount}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">Tier 1 & Tier 2 active</p>
-              </Card>
-
-              <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
-                  Administrators
-                </p>
-                <h3 className="text-3xl font-bold text-purple-400 mt-1">{adminCount}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">Full elevated control</p>
-              </Card>
-            </div>
-
-            {/* Quick Nav Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-              <Link to="/admin/users" className="flex">
-                <Card className="hover:border-blue-500/40 group cursor-pointer p-6 flex-1 flex flex-col">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shrink-0">
-                      👥
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-blue-300 transition">
-                        User & Role Management
-                      </h3>
-                      <p className="text-blue-200/60 text-sm mt-1">
-                        Elevate users to Approvers or Admins and configure tiers.
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              </Link>
-
-              <Link to="/admin/venues" className="flex">
-                <Card className="hover:border-emerald-500/40 group cursor-pointer p-6 flex-1 flex flex-col">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shrink-0">
-                      🏢
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition">
-                        Customize Venues
-                      </h3>
-                      <p className="text-blue-200/60 text-sm mt-1">
-                        Add, edit, or remove venues, configure approval chains, and manage date blocks.
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              </Link>
-            </div>
-
-            {/* Utilization Metrics */}
-            <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white">Utilization Metrics</h2>
-              <Card hover={false}>
-                {metrics ? (
-                  <UtilizationChart metrics={metrics} venueNameById={venueNameById} />
-                ) : (
-                  <p className="text-blue-200/50 text-sm italic">
-                    Utilization metrics are unavailable right now.
-                  </p>
+            <div className="flex items-center gap-3 shrink-0 ml-auto">
+              <div className="hidden sm:flex items-center gap-2">
+                <Badge status={user?.role} className="text-[10px]" />
+                {user?.approverTier && (
+                  <span className="text-[10px] text-blue-300/60 font-mono">Tier {user.approverTier}</span>
                 )}
-              </Card>
+              </div>
+              {showBell && <NotificationBell />}
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-md shrink-0">
+                {user?.name?.charAt(0) || "?"}
+              </div>
             </div>
+          </div>
+        </header>
 
-            {/* System Audit Log Feed */}
-            <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white">System Audit Log Feed</h2>
-              <Card hover={false}>
-                {auditLogs.length === 0 ? (
-                  <p className="text-blue-200/50 text-sm italic">No system audit logs recorded yet.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {auditLogs.map((log) => (
-                      <div
-                        key={log.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5 text-sm gap-2"
-                      >
-                        <div>
-                          <span className="font-semibold text-blue-300">{log.action}</span>
-                          <span className="text-blue-200/60 ml-2">by {log.actor?.name || "System"}</span>
-                          {log.metadata && (
-                            <p className="text-xs text-blue-300/60 mt-0.5 font-mono">
-                              {JSON.stringify(log.metadata)}
-                            </p>
-                          )}
-                        </div>
-                        <span className="text-xs text-blue-300/40 whitespace-nowrap">
-                          {fmtTime(log.createdAt)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Card>
-            </div>
-          </>
-        )}
+        {/* Main content */}
+        <main className="flex-1 p-4 md:p-8 overflow-x-hidden">{children}</main>
       </div>
-    </Layout>
+    </div>
   );
 }
