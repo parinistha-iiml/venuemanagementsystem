@@ -144,6 +144,13 @@ export async function createBooking(data) {
   });
 }
 
+export async function sendChatMessage(message, history = []) {
+  return request(`${API_BASE}/chat/message`, {
+    method: "POST",
+    body: JSON.stringify({ message, history }),
+  });
+}
+
 export async function fetchMyBookings() {
   return request(`${API_BASE}/bookings`);
 }

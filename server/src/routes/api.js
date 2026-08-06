@@ -7,6 +7,7 @@ import * as venueController from "../controllers/venueController.js";
 import * as adminController from "../controllers/adminController.js";
 import * as notificationController from "../controllers/notificationController.js";
 import { pendingApprovals, approveBooking } from "../controllers/approvalController.js";
+import { sendChatMessage } from "../controllers/chatController.js";
 import { processOutbox } from "../lib/outboxWorker.js";
 
 const router = Router();
@@ -90,6 +91,11 @@ router.post("/venues", authenticate, requireAdmin, venueController.createVenue);
 router.patch("/venues/:id", authenticate, requireAdmin, venueController.patchVenue);
 router.delete("/venues/:id", authenticate, requireAdmin, venueController.deleteVenue);
 router.get("/venues/:id/availability", authenticate, venueController.getVenueAvailability);
+
+// ==========================================
+// AI BOOKING ASSISTANT (prototype, Gemini free tier)
+// ==========================================
+router.post("/chat/message", authenticate, sendChatMessage);
 
 // ==========================================
 // NOTIFICATIONS (US-C4 in-app bell)

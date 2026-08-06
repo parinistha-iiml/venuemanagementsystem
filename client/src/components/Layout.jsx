@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Badge } from "./ui/Badge.jsx";
 import NotificationBell from "./NotificationBell.jsx";
+import ChatWidget from "./ChatWidget.jsx";
 
 const NAV_ITEMS = {
   BOOKER: [
@@ -144,6 +145,7 @@ export default function Layout({ children }) {
         {/* Main content */}
         <main className="flex-1 p-4 md:p-8 overflow-x-hidden">{children}</main>
       </div>
+      {user?.role === "BOOKER" && <ChatWidget />}
     </div>
   );
 }
