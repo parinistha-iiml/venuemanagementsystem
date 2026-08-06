@@ -64,9 +64,10 @@ export default function AdminUsersPage() {
           <Spinner label="Loading user directory…" />
         ) : (
           <Card hover={false} className="p-0 overflow-hidden">
+            <div className="overflow-auto max-h-[28rem]">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10 bg-white/5">
+                <tr className="border-b border-white/10 bg-slate-900/95 sticky top-0 z-10">
                   <th className="text-left p-4 text-blue-200/60 font-medium">Name</th>
                   <th className="text-left p-4 text-blue-200/60 font-medium">Email</th>
                   <th className="text-left p-4 text-blue-200/60 font-medium">Role</th>
@@ -99,6 +100,7 @@ export default function AdminUsersPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </Card>
         )}
 

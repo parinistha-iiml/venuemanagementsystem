@@ -299,9 +299,10 @@ export default function AdminVenuesPage() {
             <Spinner label="Loading venues…" />
           ) : (
             <Card hover={false} className="p-0 overflow-hidden">
+              <div className="overflow-auto max-h-[28rem]">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/5">
+                  <tr className="border-b border-white/10 bg-slate-900/95 sticky top-0 z-10">
                     <th className="text-left p-4 text-blue-200/60 font-medium">Venue Name</th>
                     <th className="text-left p-4 text-blue-200/60 font-medium">Location</th>
                     <th className="text-left p-4 text-blue-200/60 font-medium">Capacity</th>
@@ -357,6 +358,7 @@ export default function AdminVenuesPage() {
                   )}
                 </tbody>
               </table>
+              </div>
             </Card>
           )}
         </section>
@@ -374,9 +376,10 @@ export default function AdminVenuesPage() {
             <Spinner label="Loading approval chains…" />
           ) : (
             <Card hover={false} className="p-0 overflow-hidden">
+              <div className="overflow-auto max-h-[28rem]">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/5">
+                  <tr className="border-b border-white/10 bg-slate-900/95 sticky top-0 z-10">
                     <th className="text-left p-4 text-blue-200/60 font-medium">Venue Type</th>
                     <th className="text-left p-4 text-blue-200/60 font-medium">Version</th>
                     <th className="text-left p-4 text-blue-200/60 font-medium">Tiers</th>
@@ -424,6 +427,7 @@ export default function AdminVenuesPage() {
                   )}
                 </tbody>
               </table>
+              </div>
             </Card>
           )}
         </section>
