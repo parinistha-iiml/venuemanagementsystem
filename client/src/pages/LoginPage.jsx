@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getRoleHome } from "../lib/roleHome.js";
 import { Button } from "../components/ui/Button.jsx";
+import { PlasmaBackground } from "../components/ui/PlasmaBackground.jsx";
 
 const DEFAULT_GOOGLE_CLIENT_ID = "";
 
@@ -110,8 +111,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-4">
-      <div className="w-full max-w-md">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-950 p-4">
+      <PlasmaBackground />
+      <div className="relative z-10 w-full max-w-md">
         <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl shadow-2xl p-8">
           {/* Header */}
           <div className="text-center mb-8">

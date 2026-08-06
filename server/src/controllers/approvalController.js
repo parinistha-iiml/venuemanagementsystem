@@ -179,6 +179,7 @@ export async function approveBooking(req, res, next) {
       const notifyPayload = {
         bookingId,
         venueName: updated.venue.name,
+        location: updated.venue.location,
         purpose: updated.purpose,
         timeslot: { startAt: updated.startAt, endAt: updated.endAt },
       };

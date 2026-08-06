@@ -14,6 +14,7 @@
 import prisma from "./prisma.js";
 import { renderNotification } from "./templates/index.js";
 import { sendMail } from "./mailer.js";
+import { buildBookingApprovedInvite } from "./calendarInvite.js";
 
 const BATCH_SIZE = 20;
 const MAX_ATTEMPTS = 5;
@@ -51,7 +52,28 @@ export async function processOutbox() {
       }
 
       const { subject, text } = renderNotification(row.templateKey, row.payload);
-      await sendMail({ to: row.recipient.email, subject, text });
+
+      // BOOKING_APPROVED carries a calendar invite (.ics) so the booker
+      // gets it as an actual Google Calendar notification, not just an
+      // email -- built here, not in the template, since it's a MIME
+      // attachment rather than rendered copy.
+      let icalEvent;
+      if (row.templateKey === "BOOKING_APPROVED") {
+        icalEvent = {
+          filename: "invite.ics",
+          method: "REQUEST",
+          content: buildBookingApprovedInvite({
+            bookingId: row.bookingId,
+            venueName: row.payload.venueName,
+            location: row.payload.location,
+            purpose: row.payload.purpose,
+            timeslot: row.payload.timeslot,
+            organizerEmail: process.env.SMTP_FROM || process.env.SMTP_USER,
+          }),
+        };
+      }
+
+      await sendMail({ to: row.recipient.email, subject, text, icalEvent });
 
       await prisma.notificationOutbox.update({
         where: { id: row.id },

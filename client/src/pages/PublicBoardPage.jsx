@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { fetchPublicAvailability } from "../lib/apiClient.js";
 import { Button, Card, Spinner } from "../components/ui/index.js";
+import { PlasmaBackground } from "../components/ui/PlasmaBackground.jsx";
 import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
 
 const TYPE_ICONS = {
@@ -13,8 +14,8 @@ const TYPE_ICONS = {
   conference: "💼",
   "conference-room": "💼",
   hall: "🏟",
-  courtyard: "🌳",
-  sports: "🏸",
+  estate: "🌳",
+  sportsfield: "🏸",
 };
 const DEFAULT_ICON = "🏛";
 
@@ -137,7 +138,10 @@ export default function PublicBoardPage() {
   const activeVenueData = activeVenue ? venues.find((v) => v.id === activeVenue.id) : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-4 md:p-8">
+    <div className="min-h-screen bg-slate-950 p-4 md:p-8">
+      <div className="fixed inset-0 -z-10">
+        <PlasmaBackground />
+      </div>
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl mb-3 shadow-lg">

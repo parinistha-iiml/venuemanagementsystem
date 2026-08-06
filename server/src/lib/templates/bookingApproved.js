@@ -12,6 +12,7 @@ export function render(payload) {
       `Venue: ${venueName}\n` +
       `Purpose: ${purpose}\n` +
       `Slot: ${formatRange(timeslot)}\n\n` +
-      `No action is needed from you.`,
+      `A calendar invite for this slot is attached — accept it to add it to your calendar.\n\n` +
+      `No further action is needed from you.`,
   };
 }

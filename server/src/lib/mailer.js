@@ -27,12 +27,17 @@ function getTransporter() {
 /**
  * Sends one email. Throws on failure -- the caller (outboxWorker) is
  * responsible for catching this and deciding retry/failure handling.
+ *
+ * icalEvent, when passed, is nodemailer's native calendar-attachment option
+ * ({ filename, method, content }) -- Gmail/Google Calendar recognises it and
+ * renders the message as an event invite, not just plain text.
  */
-export async function sendMail({ to, subject, text }) {
+export async function sendMail({ to, subject, text, icalEvent }) {
   return getTransporter().sendMail({
     from: process.env.SMTP_FROM || process.env.SMTP_USER,
     to,
     subject,
     text,
+    ...(icalEvent ? { icalEvent } : {}),
   });
 }
