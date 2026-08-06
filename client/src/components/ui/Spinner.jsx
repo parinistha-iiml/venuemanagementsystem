@@ -10,9 +10,9 @@ export function Spinner({ size = "md", label, className = "" }) {
   return (
     <div className={`flex flex-col items-center justify-center p-6 ${className}`}>
       <div
-        className={`${sizes[size] || sizes.md} border-blue-400 border-t-transparent rounded-full animate-spin`}
+        className={`${sizes[size] || sizes.md} border-neon-primary border-t-transparent rounded-full animate-spin`}
       />
-      {label && <p className="text-blue-200/60 text-sm mt-3">{label}</p>}
+      {label && <p className="text-zinc-400 text-sm mt-3">{label}</p>}
     </div>
   );
 }

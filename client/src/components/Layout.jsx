@@ -34,7 +34,7 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-neon-background flex flex-col md:flex-row">
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
         <div
@@ -45,23 +45,23 @@ export default function Layout({ children }) {
 
       {/* Sidebar Navigation */}
       <aside
-        className={`w-64 border-r border-white/10 backdrop-blur-xl bg-slate-900/95 md:bg-white/5 flex flex-col transition-all duration-300 fixed md:static inset-y-0 left-0 z-50 ${
+        className={`w-64 border-r border-neon-border backdrop-blur-xl bg-neon-card/95 md:bg-neon-card/60 flex flex-col transition-all duration-300 fixed md:static inset-y-0 left-0 z-50 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div className="p-6 border-b border-white/10 flex items-center justify-between">
+        <div className="p-6 border-b border-neon-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 bg-gradient-to-br from-neon-primary to-neon-secondary rounded-2xl flex items-center justify-center shadow-lg">
               <span className="text-white text-lg">🏛</span>
             </div>
             <div>
               <h2 className="text-white font-bold text-sm">Venue Booking</h2>
-              <p className="text-blue-300/50 text-xs">IIM Lucknow</p>
+              <p className="text-zinc-500 text-xs">IIM Lucknow</p>
             </div>
           </div>
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden text-blue-300 hover:text-white p-1"
+            className="md:hidden text-zinc-400 hover:text-white p-1"
           >
             ✕
           </button>
@@ -75,10 +75,10 @@ export default function Layout({ children }) {
               end={item.to === "/admin" || item.to === "/dashboard"}
               onClick={() => setMobileMenuOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
+                `flex items-center gap-3 px-3 py-2.5 rounded-full text-sm transition-all duration-200 ${
                   isActive
-                    ? "bg-blue-600/30 text-white border border-blue-500/30 font-medium shadow-sm"
-                    : "text-blue-200/60 hover:text-white hover:bg-white/5"
+                    ? "bg-neon-primary/15 text-white border border-neon-primary/40 font-medium shadow-sm"
+                    : "text-zinc-400 hover:text-white hover:bg-white/5"
                 }`
               }
             >
@@ -89,9 +89,9 @@ export default function Layout({ children }) {
         </nav>
 
         {/* User info */}
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-neon-border">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-md">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-neon-primary to-neon-secondary flex items-center justify-center text-neon-background text-sm font-bold shadow-md">
               {user?.name?.charAt(0) || "?"}
             </div>
             <div className="flex-1 min-w-0">
@@ -99,7 +99,7 @@ export default function Layout({ children }) {
               <div className="flex items-center gap-1 mt-0.5">
                 <Badge status={user?.role} className="text-[10px] py-0 px-1.5" />
                 {user?.approverTier && (
-                  <span className="text-[10px] text-blue-300/60 font-mono">T{user.approverTier}</span>
+                  <span className="text-[10px] text-zinc-500 font-mono">T{user.approverTier}</span>
                 )}
               </div>
             </div>
@@ -107,7 +107,7 @@ export default function Layout({ children }) {
           <button
             onClick={handleLogout}
             id="logout-btn"
-            className="w-full px-3 py-1.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition text-left"
+            className="w-full px-3 py-1.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 rounded-full transition text-left"
           >
             Sign Out
           </button>
@@ -116,11 +116,11 @@ export default function Layout({ children }) {
 
       {/* Main column: sticky header + content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/5 border-b border-white/10">
+        <header className="sticky top-0 z-40 backdrop-blur-xl bg-neon-card/60 border-b border-neon-border">
           <div className="flex items-center justify-between gap-3 px-4 md:px-8 py-3">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-blue-200 hover:text-white rounded-lg border border-white/10 shrink-0"
+              className="md:hidden p-2 text-zinc-300 hover:text-white rounded-full border border-neon-border shrink-0"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? "✕" : "☰"}
@@ -130,11 +130,11 @@ export default function Layout({ children }) {
               <div className="hidden sm:flex items-center gap-2">
                 <Badge status={user?.role} className="text-[10px]" />
                 {user?.approverTier && (
-                  <span className="text-[10px] text-blue-300/60 font-mono">Tier {user.approverTier}</span>
+                  <span className="text-[10px] text-zinc-500 font-mono">Tier {user.approverTier}</span>
                 )}
               </div>
               {showBell && <NotificationBell />}
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-md shrink-0">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-neon-primary to-neon-secondary flex items-center justify-center text-neon-background text-sm font-bold shadow-md shrink-0">
                 {user?.name?.charAt(0) || "?"}
               </div>
             </div>

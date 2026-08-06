@@ -14,8 +14,8 @@ const TYPE_ICONS = {
   conference: "💼",
   "conference-room": "💼",
   hall: "🏟",
-  estate: "🌳",
-  sportsfield: "🏸",
+  courtyard: "🌳",
+  sports: "🏸",
 };
 const DEFAULT_ICON = "🏛";
 
