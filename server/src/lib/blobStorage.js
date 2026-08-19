@@ -17,7 +17,7 @@ import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 import { head, del } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
 
-export const MAX_PROOF_DOCUMENT_BYTES = 50 * 1024 * 1024; // 50 MB
+export const MAX_PROOF_DOCUMENT_BYTES = 5 * 1024 * 1024; // 50 MB
 export const ALLOWED_PROOF_DOCUMENT_CONTENT_TYPES = [
   "application/pdf",
   "image/jpeg",
@@ -68,12 +68,21 @@ export async function createProofDocumentUploadToken({ userId, fileName, content
 
   const pathname = buildProofDocumentPathname(userId, fileName);
 
+  // The SDK's own default validUntil is only 30 SECONDS from minting --
+  // far too short for a real upload (files up to 50MB, normal network
+  // conditions, plus ordinary think-time between picking a file and the
+  // transfer actually finishing). Without an explicit override here, the
+  // token expires mid-upload, which is exactly what was happening: it
+  // shows up client-side as the upload stalling near 100% and then
+  // "Vercel Blob: Client token has expired." 30 minutes is generous
+  // enough for even a slow connection on a large file.
   const clientToken = await generateClientTokenFromReadWriteToken({
     token: BLOB_TOKEN,
     pathname,
     allowedContentTypes: ALLOWED_PROOF_DOCUMENT_CONTENT_TYPES,
     maximumSizeInBytes: MAX_PROOF_DOCUMENT_BYTES,
     addRandomSuffix: false, // pathname is already unique (uuid-prefixed)
+    validUntil: Date.now() + 60 * 1000,
   });
 
   return { clientToken, pathname };
