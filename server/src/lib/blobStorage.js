@@ -24,6 +24,7 @@
 import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 import { head, del, get } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
+import { Readable } from "node:stream";
 
 export const MAX_PROOF_DOCUMENT_BYTES = 5 * 1024 * 1024; // 50 MB
 export const ALLOWED_PROOF_DOCUMENT_CONTENT_TYPES = [
@@ -174,7 +175,14 @@ export async function readProofDocumentStream(url) {
       err.status = 404;
       throw err;
     }
-    return result; // { stream, headers, blob }
+    // get()'s `stream` is response.body from an internal fetch() call --
+    // confirmed against the actual compiled source (index.js), not the
+    // .d.ts import alone, since that's what led to this bug in the first
+    // place: it's a WHATWG (web standard) ReadableStream, NOT a Node.js
+    // Readable. Web streams have no .pipe() -- Express's res.pipe target
+    // needs a real Node stream, hence the explicit conversion here rather
+    // than assuming the type import described the runtime value.
+    return { ...result, stream: Readable.fromWeb(result.stream) };
   } catch (error) {
     if (error.status) throw error;
     const err = new Error("Could not read the proof document from Blob storage.");
