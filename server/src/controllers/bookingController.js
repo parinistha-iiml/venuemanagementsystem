@@ -4,6 +4,7 @@ import { formatBookingDTO, isExclusionViolation } from "../lib/bookingHelpers.js
 import { assertTransition } from "../lib/stateMachine.js";
 import { isVenueBlocked } from "../lib/venueHelpers.js";
 import { verifyUploadedProofDocument } from "../lib/blobStorage.js";
+import { attemptImmediateDeliveryForBooking } from "../lib/outboxWorker.js";
 
 const TERMINAL_STATUSES = [
   BookingStatus.REJECTED,
@@ -169,6 +170,13 @@ export async function createBooking(req, res, next) {
 
       return newBooking;
     });
+
+    // Best-effort, genuinely awaited (not fire-and-forget -- see
+    // mailer.js/outboxWorker.js for why) attempt to deliver the
+    // notification(s) just written above right now, instead of waiting
+    // for the next cron run. Never throws; a failure here just leaves the
+    // row PENDING for the cron to pick up later.
+    await attemptImmediateDeliveryForBooking(result.id);
 
     return res.status(201).json(formatBookingDTO(result));
   } catch (error) {
@@ -409,6 +417,8 @@ export async function updateBooking(req, res, next) {
       });
     });
 
+    await attemptImmediateDeliveryForBooking(result.id);
+
     return res.status(200).json(formatBookingDTO(result));
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
@@ -478,6 +488,8 @@ export const cancelBooking = async (req, res, next) => {
 
       return cancelled;
     });
+
+    await attemptImmediateDeliveryForBooking(result.id);
 
     return res.status(200).json(formatBookingDTO(result));
   } catch (error) {
