@@ -19,6 +19,25 @@ const TERMINAL_STATUSES = [
 ];
 
 /**
+ * HTTP header VALUES only permit visible ASCII -- Node throws
+ * ERR_INVALID_CHAR on setHeader if given a control character (CR/LF, which
+ * would also be a header-injection vector) or anything outside Latin-1.
+ * A filename can trivially contain either (Unicode script other than
+ * Latin, an emoji, a stray control character from some editor/OS), so it
+ * can never go into a header raw. This strips anything unsafe for the
+ * ASCII fallback and RFC 5987/6266-encodes the real name into filename*=,
+ * which is what modern browsers actually use for the visible/save-as name.
+ */
+function contentDispositionHeader(fileName, disposition = "inline") {
+  const cleaned = String(fileName || "document")
+    .replace(/[\r\n\x00-\x1f"]/g, "") // control chars (incl. CR/LF) + quotes
+    .trim();
+  const safe = cleaned || "document";
+  const asciiFallback = safe.replace(/[^\x20-\x7e]/g, "_") || "document";
+  return `${disposition}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(safe)}`;
+}
+
+/**
  * POST /api/bookings/proof-document/upload-token
  * Body: ProofDocumentUploadTokenRequest { fileName, contentType, sizeBytes }
  * Not booking-scoped on purpose — this also covers attaching a document
@@ -206,10 +225,7 @@ export async function downloadProofDocument(req, res, next) {
     const { stream } = await readProofDocumentStream(booking.proofDocumentUrl);
 
     res.setHeader("Content-Type", booking.proofDocumentMimeType || "application/octet-stream");
-    res.setHeader(
-      "Content-Disposition",
-      `inline; filename="${(booking.proofDocumentFileName || "document").replace(/"/g, "")}"`
-    );
+    res.setHeader("Content-Disposition", contentDispositionHeader(booking.proofDocumentFileName));
     res.setHeader("Cache-Control", "private, no-cache");
 
     stream.pipe(res);
