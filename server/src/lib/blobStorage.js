@@ -82,7 +82,7 @@ export async function createProofDocumentUploadToken({ userId, fileName, content
     allowedContentTypes: ALLOWED_PROOF_DOCUMENT_CONTENT_TYPES,
     maximumSizeInBytes: MAX_PROOF_DOCUMENT_BYTES,
     addRandomSuffix: false, // pathname is already unique (uuid-prefixed)
-    validUntil: Date.now() + 60 * 1000,
+    validUntil: Date.now() + 300 * 1000,
   });
 
   return { clientToken, pathname };

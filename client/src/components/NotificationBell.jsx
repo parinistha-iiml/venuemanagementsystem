@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { fetchNotifications } from "../lib/apiClient.js";
 import { acknowledgeNotification, getAcknowledgedIds } from "../lib/notificationTracking.js";
 
-const POLL_INTERVAL_MS = 30000;
+const POLL_INTERVAL_MS = 600000;
 const MAX_TOASTS_AT_ONCE = 4;
 
 export default function NotificationBell() {
