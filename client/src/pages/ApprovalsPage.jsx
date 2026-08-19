@@ -96,11 +96,29 @@ export default function ApprovalsPage() {
                     <p className="text-blue-300/40 text-xs mt-2">
                       Step {(b.currentStepIndex ?? 0) + 1} of {b.approvalChainSnapshot?.length || 1}
                     </p>
+                    {b.proofDocument ? (
+                      <a
+                        href={b.proofDocument.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-sm text-blue-300 hover:text-blue-200 mt-2"
+                      >
+                        📄 View proof document ({b.proofDocument.fileName})
+                      </a>
+                    ) : (
+                      b.requireDocumentProof && (
+                        <p className="text-xs text-amber-300/80 mt-2">
+                          ⚠️ This step requires a proof document — none attached yet. Approval is
+                          refused until the booker adds one.
+                        </p>
+                      )
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <Button
                       variant="success"
                       size="sm"
+                      disabled={b.requireDocumentProof && !b.proofDocument}
                       onClick={() => setActiveDecision({ bookingId: b.id, decision: "APPROVE" })}
                     >
                       Approve

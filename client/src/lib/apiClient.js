@@ -172,6 +172,29 @@ export async function cancelBooking(bookingId) {
   });
 }
 
+// ── Proof document (US-C6) ──
+// Not booking-scoped — also used to attach a document at creation time via
+// createBooking's `proofDocument` field, before a booking id exists.
+export async function createProofDocumentUploadToken({ fileName, contentType, sizeBytes }) {
+  return request(`${API_BASE}/bookings/proof-document/upload-token`, {
+    method: "POST",
+    body: JSON.stringify({ fileName, contentType, sizeBytes }),
+  });
+}
+
+export async function attachProofDocument(bookingId, descriptor) {
+  return request(`${API_BASE}/bookings/${bookingId}/proof-document`, {
+    method: "PUT",
+    body: JSON.stringify(descriptor),
+  });
+}
+
+export async function removeProofDocument(bookingId) {
+  return request(`${API_BASE}/bookings/${bookingId}/proof-document`, {
+    method: "DELETE",
+  });
+}
+
 // ── Approvals ──
 export async function fetchPendingApprovals() {
   return request(`${API_BASE}/bookings/approvals`);

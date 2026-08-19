@@ -28,6 +28,15 @@ export function formatBookingDTO(booking) {
     },
     status: booking.status,
     currentStepIndex: booking.currentStepIndex,
+    proofDocument: booking.proofDocumentUrl
+      ? {
+          url: booking.proofDocumentUrl,
+          fileName: booking.proofDocumentFileName,
+          sizeBytes: booking.proofDocumentSizeBytes,
+          mimeType: booking.proofDocumentMimeType,
+          uploadedAt: booking.proofDocumentUploadedAt,
+        }
+      : null,
   };
 }
 

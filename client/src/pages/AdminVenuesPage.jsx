@@ -22,7 +22,7 @@ const EMPTY_FORM = {
 };
 
 const MAX_APPROVAL_TIERS = 6;
-const emptyStep = (tier) => ({ tier, role: "APPROVER", escalationWindowHours: "24", assignedApproverId: "" });
+const emptyStep = (tier) => ({ tier, role: "APPROVER", escalationWindowHours: "24", assignedApproverId: "", requireDocumentProof: false });
 const EMPTY_CHAIN_FORM = { venueType: "", steps: [emptyStep(1)] };
 
 const TABS = [
@@ -168,6 +168,7 @@ export default function AdminVenuesPage() {
             role: "APPROVER",
             escalationWindowHours: String(s.escalationWindowHours ?? ""),
             assignedApproverId: s.assignedApproverId || "",
+            requireDocumentProof: !!s.requireDocumentProof,
           }))
         : [],
     });
@@ -215,6 +216,17 @@ export default function AdminVenuesPage() {
     }));
   };
 
+  // US-C6 — per-tier toggle: does this approval step require a proof
+  // document to be attached before it can be approved.
+  const toggleTierDocumentProof = (index) => {
+    setChainForm((prev) => ({
+      ...prev,
+      steps: prev.steps.map((s, i) =>
+        i === index ? { ...s, requireDocumentProof: !s.requireDocumentProof } : s
+      ),
+    }));
+  };
+
   const handleChainSubmit = async (e) => {
     e.preventDefault();
     setChainFormError("");
@@ -237,6 +249,7 @@ export default function AdminVenuesPage() {
       role: "APPROVER",
       escalationWindowHours: Number(s.escalationWindowHours),
       assignedApproverId: s.assignedApproverId || null,
+      requireDocumentProof: !!s.requireDocumentProof,
     }));
 
     setChainSubmitting(true);
@@ -664,6 +677,15 @@ export default function AdminVenuesPage() {
                             Management first, or leave this on &ldquo;Any approver&rdquo;.
                           </p>
                         )}
+                        <label className="flex items-center gap-2 pl-[4.5rem] text-xs text-blue-200/70 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={!!step.requireDocumentProof}
+                            onChange={() => toggleTierDocumentProof(i)}
+                            className="rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
+                          />
+                          Require a proof document before this tier can approve
+                        </label>
                       </div>
                     );
                   })

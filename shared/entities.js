@@ -54,7 +54,10 @@ export const entities = Object.freeze({
     id: "string (uuid, pk)",
     venueType: "string — matches venues.type",
     version: "number — incremented on every edit; bookings snapshot a version, never live config",
-    steps: "Array<{ tier: number, role: 'APPROVER', escalationWindowHours: number }> — ordered lowest tier first",
+    // requireDocumentProof (US-C6) and assignedApproverId are both additive
+    // beyond the original contract — a step without them behaves exactly as
+    // before. See adminController.js validateApprovalSteps.
+    steps: "Array<{ tier: number, role: 'APPROVER', escalationWindowHours: number, assignedApproverId?: string | null, requireDocumentProof?: boolean }> — ordered lowest tier first. requireDocumentProof (default false) gates APPROVE at that step on bookings.proofDocumentUrl being set; never blocks REJECT.",
     updatedAt: "datetime",
   },
 
@@ -67,6 +70,15 @@ export const entities = Object.freeze({
     status: "BookingStatus enum",
     approvalChainSnapshot: "Array<{ tier: number, role: 'APPROVER', escalationWindowHours: number }> — copied from approval_chains at creation/re-approval; edits to live config never touch this",
     currentStepIndex: "number — index into approvalChainSnapshot of the lowest undecided step",
+    // US-C6 — one optional supporting document per booking. All null when
+    // no document is attached. The file itself lives in Vercel Blob; these
+    // are pointer/metadata columns only, written after server-side head()
+    // re-verification (never trusted from the client as-is).
+    proofDocumentUrl: "string | null — Vercel Blob URL",
+    proofDocumentFileName: "string | null — original filename as uploaded",
+    proofDocumentSizeBytes: "number | null",
+    proofDocumentMimeType: "string | null — one of application/pdf, image/jpeg, image/png",
+    proofDocumentUploadedAt: "datetime | null",
     createdAt: "datetime",
     updatedAt: "datetime",
   },

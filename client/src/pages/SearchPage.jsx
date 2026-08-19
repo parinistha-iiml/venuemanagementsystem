@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchVenues, createBooking, fetchVenueAvailability } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
+import ProofDocumentUpload from "../components/ProofDocumentUpload.jsx";
 import { Button, Card, Modal, Spinner } from "../components/ui/index.js";
 
 export default function SearchPage() {
@@ -16,6 +17,10 @@ export default function SearchPage() {
   const [submitting, setSubmitting] = useState(false);
   const [busySlots, setBusySlots] = useState([]); // [{startAt: Date, endAt: Date}] for the selected date
   const [checkingAvailability, setCheckingAvailability] = useState(false);
+  // US-C6 — the uploaded-to-Blob descriptor for this request's proof
+  // document, if any. Holds only { url, pathname, sizeBytes, contentType,
+  // fileName } — never file bytes — until it rides along in createBooking.
+  const [proofDocument, setProofDocument] = useState(null);
 
   const loadVenues = async () => {
     try {
@@ -48,6 +53,7 @@ export default function SearchPage() {
     setBookingForm({ purpose: "", date: "", startTime: "", endTime: "" });
     setBookingError("");
     setBusySlots([]);
+    setProofDocument(null);
   };
 
   // Whenever the selected date (or venue) changes, pull that day's busy
@@ -126,9 +132,11 @@ export default function SearchPage() {
         venueId: showBookingModal.id,
         purpose,
         timeslot: { startAt, endAt },
+        ...(proofDocument && { proofDocument }),
       });
 
       setShowBookingModal(null);
+      setProofDocument(null);
       navigate("/dashboard");
     } catch (err) {
       if (err.status === 409) {
@@ -315,6 +323,12 @@ export default function SearchPage() {
                     Please choose a different time.
                   </div>
                 )}
+
+                <ProofDocumentUpload
+                  value={proofDocument}
+                  onUploaded={setProofDocument}
+                  onRemove={() => setProofDocument(null)}
+                />
 
                 <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
                   <p className="text-amber-200/80 text-xs">

@@ -3,6 +3,7 @@ import { BookingStatus, Role } from "../../../shared/index.js";
 import { formatBookingDTO, isExclusionViolation } from "../lib/bookingHelpers.js";
 import { assertTransition } from "../lib/stateMachine.js";
 import { isVenueBlocked } from "../lib/venueHelpers.js";
+import { verifyUploadedProofDocument } from "../lib/blobStorage.js";
 
 const TERMINAL_STATUSES = [
   BookingStatus.REJECTED,
@@ -22,12 +23,26 @@ const bookingInclude = {
 export async function createBooking(req, res, next) {
   try {
     const bookerId = req.user.id;
-    const { venueId, purpose, timeslot } = req.body;
+    const { venueId, purpose, timeslot, proofDocument } = req.body;
 
     if (!venueId || !purpose) {
       return res
         .status(400)
         .json({ error: "venueId and purpose are required." });
+    }
+
+    // US-C6 — optional proof document attached at creation time. Verified
+    // against Blob storage OUTSIDE the transaction below (it's a network
+    // call; a $transaction should never hold the DB connection open across
+    // one). A bad/forged descriptor fails the whole booking creation with
+    // the verification error, rather than silently dropping the document.
+    let verifiedProofDocument = null;
+    if (proofDocument) {
+      verifiedProofDocument = await verifyUploadedProofDocument({
+        url: proofDocument.url,
+        pathname: proofDocument.pathname,
+        expectedOwnerId: bookerId,
+      });
     }
 
     if (!timeslot?.startAt || !timeslot?.endAt) {
@@ -74,6 +89,13 @@ export async function createBooking(req, res, next) {
           status: autoApproved ? BookingStatus.APPROVED : BookingStatus.PENDING,
           approvalChainSnapshot: chainSnapshot,
           currentStepIndex: 0,
+          ...(verifiedProofDocument && {
+            proofDocumentUrl: verifiedProofDocument.url,
+            proofDocumentFileName: proofDocument.fileName || verifiedProofDocument.pathname.split("/").pop(),
+            proofDocumentSizeBytes: verifiedProofDocument.size,
+            proofDocumentMimeType: verifiedProofDocument.contentType,
+            proofDocumentUploadedAt: new Date(),
+          }),
         },
         include: bookingInclude,
       });
@@ -88,18 +110,21 @@ export async function createBooking(req, res, next) {
       });
 
       // Team 3 addition: nobody was ever notified that a decision was
-      // waiting on them. Alert the tier-1 approver in the same transaction
-      // as the submission-confirmation notification above (US-C2/US-C4).
+      // waiting on them. Alert the tier-1 approver(s) in the same
+      // transaction as the submission-confirmation notification above
+      // (US-C2/US-C4). US-C7: a step's assignedApproverIds can name more
+      // than one specific approver — notify all of them, not just one.
       if (chainSnapshot.length > 0) {
         const firstStep = chainSnapshot[0];
-        const firstApprover = firstStep.assignedApproverId
-          ? await tx.user.findUnique({ where: { id: firstStep.assignedApproverId } })
+        const firstStepApproverIds = Array.isArray(firstStep.assignedApproverIds) ? firstStep.assignedApproverIds : [];
+        const firstApprovers = firstStepApproverIds.length > 0
+          ? await tx.user.findMany({ where: { id: { in: firstStepApproverIds } } })
           : await tx.user.findFirst({
               where: { role: 'APPROVER', approverTier: firstStep.tier },
-            });
+            }).then((u) => (u ? [u] : []));
         // No approver seeded for this tier — the booking still gets created;
         // there is simply no one to notify until one is assigned.
-        if (firstApprover) {
+        for (const firstApprover of firstApprovers) {
           await tx.notificationOutbox.create({
             data: {
               bookingId: newBooking.id,
@@ -137,6 +162,9 @@ export async function createBooking(req, res, next) {
       return res.status(409).json({
         error: "The requested slot is already booked for this venue.",
       });
+    }
+    if (error.status) {
+      return res.status(error.status).json({ error: error.message });
     }
     next(error);
   }

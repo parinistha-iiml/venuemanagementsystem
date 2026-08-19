@@ -128,6 +128,15 @@ model Booking {
   status                BookingStatus
   approvalChainSnapshot Json
   currentStepIndex      Int           @default(0)
+  // Proof document (specs/US-C6) — a single optional supporting file per
+  // booking, e.g. an Event Approval Document. Stored in Vercel Blob; these
+  // columns hold only the pointer/metadata, never the file bytes. All
+  // nullable — a booking with no document has all five as null.
+  proofDocumentUrl        String?
+  proofDocumentFileName   String?
+  proofDocumentSizeBytes  Int?
+  proofDocumentMimeType   String?
+  proofDocumentUploadedAt DateTime? @db.Timestamptz
   createdAt             DateTime      @default(now()) @db.Timestamptz
   updatedAt             DateTime      @updatedAt @db.Timestamptz
 

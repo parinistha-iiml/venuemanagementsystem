@@ -7,6 +7,26 @@ import prisma from "../lib/prisma.js";
 import { BookingStatus } from "../../../shared/index.js";
 
 /**
+ * US-C7 — a step's specific-approver list, normalized across both shapes:
+ * the current assignedApproverIds array, and the legacy singular
+ * assignedApproverId string that pre-US-C7 bookings still carry in their
+ * approvalChainSnapshot (snapshots are copied at creation time and never
+ * rewritten retroactively, so old PENDING bookings keep the old shape
+ * indefinitely — this function is what lets both shapes authorize
+ * correctly without a data migration).
+ * Empty result means "no specific approver — any user of this tier".
+ */
+function stepApproverIds(step) {
+  if (Array.isArray(step?.assignedApproverIds) && step.assignedApproverIds.length > 0) {
+    return step.assignedApproverIds;
+  }
+  if (step?.assignedApproverId) {
+    return [step.assignedApproverId];
+  }
+  return [];
+}
+
+/**
  * GET /api/bookings/pending-approvals — bookings where the signed-in user is
  * the CURRENT step's approver. Filtered server-side (US-B4) -- the client
  * never fetches everything and filters in the browser.
@@ -34,11 +54,10 @@ export async function pendingApprovals(req, res, next) {
       const step = booking.approvalChainSnapshot?.[booking.currentStepIndex];
       if (!step) return false;
       if (user.role === "ADMIN") return true;
-      // A step with a specific assignedApproverId is visible ONLY to that
-      // user; a step without one falls back to the old tier-wide match.
-      return step.assignedApproverId
-        ? step.assignedApproverId === user.id
-        : step.tier === user.approverTier;
+      // A step with specific approver(s) is visible ONLY to those users; a
+      // step without any falls back to the old tier-wide match.
+      const ids = stepApproverIds(step);
+      return ids.length > 0 ? ids.includes(user.id) : step.tier === user.approverTier;
     });
 
     return res.json(
@@ -50,6 +69,18 @@ export async function pendingApprovals(req, res, next) {
         timeslot: { startAt: b.startAt, endAt: b.endAt },
         status: b.status,
         currentStepIndex: b.currentStepIndex,
+        // US-C6 — lets the approver UI show/require the document without a
+        // second round trip, and know whether the CURRENT step demands one.
+        proofDocument: b.proofDocumentUrl
+          ? {
+              url: b.proofDocumentUrl,
+              fileName: b.proofDocumentFileName,
+              sizeBytes: b.proofDocumentSizeBytes,
+              mimeType: b.proofDocumentMimeType,
+              uploadedAt: b.proofDocumentUploadedAt,
+            }
+          : null,
+        requireDocumentProof: !!b.approvalChainSnapshot?.[b.currentStepIndex]?.requireDocumentProof,
       })),
     );
   } catch (err) {
@@ -104,15 +135,25 @@ export async function approveBooking(req, res, next) {
     }
 
     // Verify this approver is the right person for the current step (or is
-    // ADMIN). A step with assignedApproverId requires that exact user; a
-    // step without one falls back to the old tier-wide match.
+    // ADMIN). A step with specific approver(s) requires being one of them;
+    // a step without any falls back to the old tier-wide match.
+    const currentStepApproverIds = stepApproverIds(currentStep);
     const isAuthorized =
       user.role === "ADMIN" ||
-      (currentStep.assignedApproverId
-        ? currentStep.assignedApproverId === user.id
+      (currentStepApproverIds.length > 0
+        ? currentStepApproverIds.includes(user.id)
         : user.approverTier === currentStep.tier);
     if (!isAuthorized) {
       return res.status(403).json({ error: "You are not the approver for the current step" });
+    }
+
+    // US-C6 — a step can require a proof document be attached before it can
+    // be APPROVEd. This only gates APPROVE: an approver can always REJECT,
+    // proof document or not.
+    if (decision === "APPROVE" && currentStep.requireDocumentProof && !booking.proofDocumentUrl) {
+      return res
+        .status(400)
+        .json({ error: "A proof document must be attached to this booking before it can be approved." });
     }
 
     // Check no duplicate decision for this step
@@ -204,14 +245,15 @@ export async function approveBooking(req, res, next) {
         });
       } else {
         const nextStep = chain[newStepIndex];
-        const nextApprover = nextStep.assignedApproverId
-          ? await tx.user.findUnique({ where: { id: nextStep.assignedApproverId } })
+        const nextStepApproverIds = stepApproverIds(nextStep);
+        const nextApprovers = nextStepApproverIds.length > 0
+          ? await tx.user.findMany({ where: { id: { in: nextStepApproverIds } } })
           : await tx.user.findFirst({
               where: { role: "APPROVER", approverTier: nextStep.tier },
-            });
+            }).then((u) => (u ? [u] : []));
         // No approver seeded for this tier — the decision still stands;
         // there is simply no one to notify until one is assigned.
-        if (nextApprover) {
+        for (const nextApprover of nextApprovers) {
           await tx.notificationOutbox.create({
             data: {
               bookingId,
@@ -234,6 +276,15 @@ export async function approveBooking(req, res, next) {
       timeslot: { startAt: result.startAt, endAt: result.endAt },
       status: result.status,
       currentStepIndex: result.currentStepIndex,
+      proofDocument: result.proofDocumentUrl
+        ? {
+            url: result.proofDocumentUrl,
+            fileName: result.proofDocumentFileName,
+            sizeBytes: result.proofDocumentSizeBytes,
+            mimeType: result.proofDocumentMimeType,
+            uploadedAt: result.proofDocumentUploadedAt,
+          }
+        : null,
     });
   } catch (err) {
     // The pre-check above is a courtesy for the common case; this is the

@@ -7,6 +7,7 @@ import * as venueController from "../controllers/venueController.js";
 import * as adminController from "../controllers/adminController.js";
 import * as notificationController from "../controllers/notificationController.js";
 import { pendingApprovals, approveBooking } from "../controllers/approvalController.js";
+import * as proofDocumentController from "../controllers/proofDocumentController.js";
 import { sendChatMessage } from "../controllers/chatController.js";
 import { processOutbox } from "../lib/outboxWorker.js";
 
@@ -68,6 +69,29 @@ router.patch(
 // Specific booking routes before parameterized :id route
 router.get("/bookings/approvals", authenticate, pendingApprovals);
 router.post("/bookings/:bookingId/approve", authenticate, approveBooking);
+
+// ==========================================
+// PROOF DOCUMENT (US-C6) — specific routes before the parameterized
+// /bookings/:id below, same reason as the approvals routes above.
+// upload-token is deliberately NOT booking-scoped: it also covers
+// attaching a document to a booking that doesn't exist yet, via
+// CreateBookingRequest.proofDocument.
+// ==========================================
+router.post(
+  "/bookings/proof-document/upload-token",
+  authenticate,
+  proofDocumentController.createUploadToken
+);
+router.put(
+  "/bookings/:id/proof-document",
+  authenticate,
+  proofDocumentController.attachProofDocument
+);
+router.delete(
+  "/bookings/:id/proof-document",
+  authenticate,
+  proofDocumentController.removeProofDocument
+);
 
 // ==========================================
 // BOOKING LIFECYCLE (US-A2)

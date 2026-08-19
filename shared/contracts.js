@@ -8,6 +8,7 @@ export const contracts = Object.freeze({
     venueId: "string",
     purpose: "string",
     timeslot: "{ startAt: datetime, endAt: datetime }",
+    proofDocument: "ProofDocumentDescriptor | undefined — attach at creation time; from a completed upload-token flow, never raw file bytes",
   },
 
   ModifyBookingRequest: {
@@ -26,6 +27,29 @@ export const contracts = Object.freeze({
     timeslot: "{ startAt: datetime, endAt: datetime }",
     status: "BookingStatus enum",
     currentStepIndex: "number",
+    proofDocument: "{ url: string, fileName: string, sizeBytes: number, mimeType: string, uploadedAt: datetime } | null",
+  },
+
+  // US-C6 — the client sends this to describe a file it already uploaded
+  // directly to Blob storage (never the file bytes themselves). The server
+  // re-verifies it with head() before trusting any of it.
+  ProofDocumentDescriptor: {
+    url: "string",
+    pathname: "string",
+    sizeBytes: "number — max 50 * 1024 * 1024",
+    contentType: "string — one of application/pdf, image/jpeg, image/png",
+    fileName: "string — original filename",
+  },
+
+  ProofDocumentUploadTokenRequest: {
+    fileName: "string",
+    contentType: "string — one of application/pdf, image/jpeg, image/png",
+    sizeBytes: "number — max 50 * 1024 * 1024",
+  },
+
+  ProofDocumentUploadTokenResponse: {
+    clientToken: "string — short-lived, pass to @vercel/blob/client's upload()",
+    pathname: "string — the exact pathname the token is scoped to",
   },
 
   // The ONLY shape the anonymous public availability endpoint may return.
@@ -44,7 +68,10 @@ export const contracts = Object.freeze({
 
   ApprovalChainConfigRequest: {
     venueType: "string",
-    steps: "Array<{ tier: number, role: 'APPROVER', escalationWindowHours: number }>",
+    // requireDocumentProof (US-C6) is optional/additive, same pattern as
+    // the pre-existing assignedApproverId — omit it and a step behaves
+    // exactly as before.
+    steps: "Array<{ tier: number, role: 'APPROVER', escalationWindowHours: number, assignedApproverId?: string | null, requireDocumentProof?: boolean }>",
   },
 
   DelegationRequest: {

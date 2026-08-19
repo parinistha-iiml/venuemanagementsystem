@@ -155,14 +155,15 @@ const MAX_APPROVAL_TIERS = 6;
 // empty chain now means "no approval required" — see createBooking in
 // bookingController.js, which auto-approves bookings against an empty chain.
 //
-// Each step also accepts an optional `assignedApproverId`. This is an
-// addition beyond what shared/contracts.js documents for
-// ApprovalChainConfigRequest (tier/role/escalationWindowHours only) — it's
-// additive and backward-compatible: a step without it still resolves to
-// "any APPROVER at that tier" exactly as before, in bookingController.js and
-// approvalController.js. When set, only that specific user (or an ADMIN) can
-// see or decide that step, instead of every approver who happens to share
-// the tier number.
+// Each step also accepts an optional `assignedApproverIds` (US-C7; replaces
+// the earlier singular `assignedApproverId`). This is an addition beyond
+// what shared/contracts.js documents for ApprovalChainConfigRequest
+// (tier/role/escalationWindowHours only) — it's additive and
+// backward-compatible: a step without it still resolves to "any APPROVER at
+// that tier" exactly as before, in bookingController.js and
+// approvalController.js. When set, only those specific users (or an ADMIN)
+// can see or decide that step, instead of every approver who happens to
+// share the tier number.
 function validateApprovalSteps(steps) {
   if (!Array.isArray(steps)) {
     return "steps must be an array (use an empty array for 'no approval required').";
@@ -183,38 +184,54 @@ function validateApprovalSteps(steps) {
     if (!Number.isFinite(Number(step.escalationWindowHours)) || Number(step.escalationWindowHours) <= 0) {
       return "Each step needs a positive escalationWindowHours.";
     }
-    if (step.assignedApproverId != null && typeof step.assignedApproverId !== "string") {
-      return "assignedApproverId must be a string user id, or omitted.";
+    // US-C7 — replaces the old singular assignedApproverId. Optional/
+    // additive, same pattern as requireDocumentProof: omitted or empty
+    // means "any approver of this tier", exactly the old behavior.
+    if (
+      step.assignedApproverIds != null &&
+      (!Array.isArray(step.assignedApproverIds) ||
+        step.assignedApproverIds.some((id) => typeof id !== "string"))
+    ) {
+      return "assignedApproverIds must be an array of string user ids, or omitted.";
+    }
+    // US-C6 — optional/additive, same pattern as assignedApproverIds above.
+    // Omitted or false means "no document required at this step", exactly
+    // as it behaved before this field existed.
+    if (step.requireDocumentProof != null && typeof step.requireDocumentProof !== "boolean") {
+      return "requireDocumentProof must be a boolean, or omitted.";
     }
   }
   return null;
 }
 
 /**
- * Confirms each step's assignedApproverId (if present) actually refers to an
- * APPROVER whose own approverTier matches that step's tier — otherwise a
- * step could point at someone who can never legitimately act on it.
+ * Confirms every id in each step's assignedApproverIds (if present) actually
+ * refers to an APPROVER whose own approverTier matches that step's tier —
+ * otherwise a step could point at someone who can never legitimately act on
+ * it.
  */
 async function validateStepApprovers(steps) {
-  const idsToCheck = steps.filter((s) => s.assignedApproverId);
+  const idsToCheck = [...new Set(steps.flatMap((s) => (Array.isArray(s.assignedApproverIds) ? s.assignedApproverIds : [])))];
   if (idsToCheck.length === 0) return null;
 
   const users = await prisma.user.findMany({
-    where: { id: { in: idsToCheck.map((s) => s.assignedApproverId) } },
+    where: { id: { in: idsToCheck } },
     select: { id: true, role: true, approverTier: true },
   });
   const byId = new Map(users.map((u) => [u.id, u]));
 
-  for (const step of idsToCheck) {
-    const user = byId.get(step.assignedApproverId);
-    if (!user) {
-      return `assignedApproverId ${step.assignedApproverId} does not match any user.`;
-    }
-    if (user.role !== "APPROVER") {
-      return `assignedApproverId ${step.assignedApproverId} is not an APPROVER.`;
-    }
-    if (user.approverTier !== step.tier) {
-      return `assignedApproverId ${step.assignedApproverId} is tier ${user.approverTier}, not tier ${step.tier}.`;
+  for (const step of steps) {
+    for (const id of step.assignedApproverIds || []) {
+      const user = byId.get(id);
+      if (!user) {
+        return `assignedApproverIds: ${id} does not match any user.`;
+      }
+      if (user.role !== "APPROVER") {
+        return `assignedApproverIds: ${id} is not an APPROVER.`;
+      }
+      if (user.approverTier !== step.tier) {
+        return `assignedApproverIds: ${id} is tier ${user.approverTier}, not tier ${step.tier}.`;
+      }
     }
   }
   return null;
@@ -257,7 +274,8 @@ export async function createApprovalChain(req, res, next) {
         tier: s.tier,
         role: "APPROVER",
         escalationWindowHours: Number(s.escalationWindowHours),
-        assignedApproverId: s.assignedApproverId || null,
+        assignedApproverIds: Array.isArray(s.assignedApproverIds) ? s.assignedApproverIds.filter(Boolean) : [],
+        requireDocumentProof: !!s.requireDocumentProof,
       }))
       .sort((a, b) => a.tier - b.tier);
 
@@ -310,7 +328,8 @@ export async function updateApprovalChain(req, res, next) {
         tier: s.tier,
         role: "APPROVER",
         escalationWindowHours: Number(s.escalationWindowHours),
-        assignedApproverId: s.assignedApproverId || null,
+        assignedApproverIds: Array.isArray(s.assignedApproverIds) ? s.assignedApproverIds.filter(Boolean) : [],
+        requireDocumentProof: !!s.requireDocumentProof,
       }))
       .sort((a, b) => a.tier - b.tier);
 
