@@ -185,7 +185,7 @@ export default function SearchPage() {
                   type="text"
                   value={filters.type}
                   onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-                  placeholder="e.g. classroom"
+                  placeholder="e.g. Class (matches Classroom)"
                   className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>

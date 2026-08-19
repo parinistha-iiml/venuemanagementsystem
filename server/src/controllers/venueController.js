@@ -13,23 +13,36 @@ export async function getAllVenues(req, res, next) {
     const { type, minCapacity, attributes, startAt, endAt } = req.query;
 
     const where = {};
-    if (type) where.type = type;
+    // Case-insensitive, partial-word match ("Class" finds "Classroom") --
+    // was an exact match before. Prisma supports contains+mode:'insensitive'
+    // natively for a plain string column on Postgres.
+    if (type) where.type = { contains: type, mode: "insensitive" };
     if (minCapacity) where.capacity = { gte: Number(minCapacity) };
-    if (attributes) {
-      // Client sends a comma-separated list (e.g. "projector, audio");
-      // a venue must have ALL requested attributes to match.
-      const attrList = attributes
-        .split(",")
-        .map((a) => a.trim())
-        .filter(Boolean);
-      if (attrList.length > 0) where.attributes = { hasEvery: attrList };
-    }
+
+    // attributes is a String[] column -- Prisma's array filters (has/
+    // hasEvery/hasSome) only do exact element equality, no contains/mode
+    // support for array elements, so a case-insensitive substring match per
+    // requested term has to happen in JS after the fetch rather than in the
+    // Prisma `where`. Fine at this dataset size (campus venues, not
+    // millions of rows). Still "every requested term must match at least
+    // one of the venue's attributes" -- same AND semantics as before,
+    // just substring+case-insensitive per term instead of exact.
+    const attrTerms = attributes
+      ? attributes.split(",").map((a) => a.trim().toLowerCase()).filter(Boolean)
+      : [];
 
     const venues = await prisma.venue.findMany({
       where,
       include: { venueBlocks: true, approvalChain: true },
       orderBy: { name: "asc" },
     });
+
+    const matchesAttributeTerms = (venueAttributes) =>
+      attrTerms.every((term) =>
+        (venueAttributes || []).some((a) => a.toLowerCase().includes(term))
+      );
+
+    const matchingVenues = attrTerms.length > 0 ? venues.filter((v) => matchesAttributeTerms(v.attributes)) : venues;
 
     let availabilityWindow = null;
     if (startAt && endAt) {
@@ -57,7 +70,7 @@ export async function getAllVenues(req, res, next) {
       });
     }
 
-    const result = venues.map((venue) => {
+    const result = matchingVenues.map((venue) => {
       const dto = {
         id: venue.id,
         name: venue.name,

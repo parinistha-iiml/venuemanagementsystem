@@ -6,11 +6,11 @@
 // blob descriptor back to the caller to attach however it needs to
 // (immediately via attachProofDocument, or held for createBooking).
 import { useRef, useState } from "react";
-import { upload } from "@vercel/blob/client";
+import { put } from "@vercel/blob/client";
 import { createProofDocumentUploadToken } from "../lib/apiClient.js";
 import { Button } from "./ui/index.js";
 
-const MAX_BYTES = 50 * 1024 * 1024; // 50 MB — must match server/src/lib/blobStorage.js
+const MAX_BYTES = 5 * 1024 * 1024; // 50 MB — must match server/src/lib/blobStorage.js
 const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 const ALLOWED_EXTENSIONS = ".pdf,.jpg,.jpeg,.png";
 
@@ -64,13 +64,16 @@ export default function ProofDocumentUpload({ value, onUploaded, onRemove, requi
         sizeBytes: file.size,
       });
 
-      // token (not handleUploadUrl) — we already minted a scoped client
-      // token via createProofDocumentUploadToken above, so upload() talks
-      // straight to Blob storage with it instead of asking our server for
-      // one via a handleUpload route.
-      const blob = await upload(pathname, file, {
+      // put() (not upload()) -- upload() ALWAYS requires handleUploadUrl and
+      // fetches its own token internally; it has no path for a pre-minted
+      // token. put() is the lower-level function that takes exactly the
+      // client token we already minted via createProofDocumentUploadToken
+      // above, matching our server design (proofDocumentController.js
+      // mints the token directly, no handleUpload/webhook route involved).
+      const blob = await put(pathname, file, {
         access: "public",
         token: clientToken,
+        contentType: file.type,
         onUploadProgress: ({ percentage }) => setProgress(percentage),
       });
 
