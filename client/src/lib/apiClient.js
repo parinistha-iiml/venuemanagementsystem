@@ -195,6 +195,29 @@ export async function removeProofDocument(bookingId) {
   });
 }
 
+/**
+ * The store is private, so the proof document has no plain URL a browser
+ * can just open — this fetches it through our own authenticated endpoint
+ * and opens the result as a local object URL. Not a JSON response, so it
+ * doesn't go through the generic request() helper.
+ */
+export async function openProofDocument(bookingId) {
+  const token = localStorage.getItem("authToken");
+  const res = await fetch(`${API_BASE}/bookings/${bookingId}/proof-document/download`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Failed to load document (${res.status})`);
+  }
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  window.open(objectUrl, "_blank");
+  // Give the new tab a moment to actually load the object URL before
+  // revoking it -- revoking too early can blank out the tab.
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+}
+
 // ── Approvals ──
 export async function fetchPendingApprovals() {
   return request(`${API_BASE}/bookings/approvals`);

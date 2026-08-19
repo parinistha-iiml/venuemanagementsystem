@@ -70,8 +70,12 @@ export default function ProofDocumentUpload({ value, onUploaded, onRemove, requi
       // client token we already minted via createProofDocumentUploadToken
       // above, matching our server design (proofDocumentController.js
       // mints the token directly, no handleUpload/webhook route involved).
+      // access: "private" matches this project's actual Blob store
+      // (created as private) -- the token itself is also minted with
+      // access: "private" server-side; these must agree or the upload is
+      // rejected outright.
       const blob = await put(pathname, file, {
-        access: "public",
+        access: "private",
         token: clientToken,
         contentType: file.type,
         onUploadProgress: ({ percentage }) => setProgress(percentage),
@@ -95,14 +99,12 @@ export default function ProofDocumentUpload({ value, onUploaded, onRemove, requi
     return (
       <div className="flex items-center justify-between gap-3 p-3 bg-white/5 border border-white/10 rounded-lg">
         <div className="min-w-0">
-          <a
-            href={value.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-blue-300 hover:text-blue-200 truncate block"
-          >
-            📄 {value.fileName}
-          </a>
+          {/* No link here on purpose: the store is private, so this URL
+              isn't directly fetchable by the browser, and this widget runs
+              before a booking exists (no bookingId yet) to route through
+              the authenticated download endpoint. Once attached to a real
+              booking, it's viewable via ApprovalsPage's download link. */}
+          <p className="text-sm text-blue-200 truncate">📄 {value.fileName}</p>
           <p className="text-xs text-blue-300/50 mt-0.5">{formatBytes(value.sizeBytes)}</p>
         </div>
         {onRemove && (

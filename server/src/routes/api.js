@@ -92,6 +92,11 @@ router.delete(
   authenticate,
   proofDocumentController.removeProofDocument
 );
+router.get(
+  "/bookings/:id/proof-document/download",
+  authenticate,
+  proofDocumentController.downloadProofDocument
+);
 
 // ==========================================
 // BOOKING LIFECYCLE (US-A2)

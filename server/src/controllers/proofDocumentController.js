@@ -9,6 +9,7 @@ import {
   createProofDocumentUploadToken,
   verifyUploadedProofDocument,
   deleteProofDocumentBlob,
+  readProofDocumentStream,
 } from "../lib/blobStorage.js";
 
 const TERMINAL_STATUSES = [
@@ -169,6 +170,50 @@ export async function removeProofDocument(req, res, next) {
     await deleteProofDocumentBlob(previousUrl);
 
     return res.status(200).json(formatBookingDTO(updated));
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    next(error);
+  }
+}
+
+/**
+ * GET /api/bookings/:id/proof-document/download — stream the private blob
+ * back to an authorized viewer. The stored proofDocumentUrl is a private
+ * Blob URL; browsers cannot fetch it directly (no plain <a href> works),
+ * so every view goes through here with the person's own auth token.
+ * Booker (owner), any APPROVER, or ADMIN may view — same broad
+ * read-visibility as the rest of the approval flow; this isn't scoped
+ * tighter to "only the current step's specific approver" for reads.
+ */
+export async function downloadProofDocument(req, res, next) {
+  try {
+    const { id } = req.params;
+    const actorId = req.user.id;
+
+    const booking = await prisma.booking.findUnique({ where: { id } });
+    if (!booking) {
+      return res.status(404).json({ error: "Booking not found" });
+    }
+    const isAuthorized =
+      req.user.role === Role.ADMIN || req.user.role === Role.APPROVER || booking.bookerId === actorId;
+    if (!isAuthorized) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+    if (!booking.proofDocumentUrl) {
+      return res.status(404).json({ error: "This booking has no proof document attached." });
+    }
+
+    const { stream } = await readProofDocumentStream(booking.proofDocumentUrl);
+
+    res.setHeader("Content-Type", booking.proofDocumentMimeType || "application/octet-stream");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${(booking.proofDocumentFileName || "document").replace(/"/g, "")}"`
+    );
+    res.setHeader("Cache-Control", "private, no-cache");
+
+    stream.pipe(res);
+    stream.on("error", (streamErr) => next(streamErr));
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
     next(error);

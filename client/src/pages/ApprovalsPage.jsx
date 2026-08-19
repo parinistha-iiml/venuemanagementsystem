@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { fetchPendingApprovals, submitApprovalDecision } from "../lib/apiClient.js";
+import { fetchPendingApprovals, submitApprovalDecision, openProofDocument } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
 import { Button, Card, Badge, Modal, Spinner } from "../components/ui/index.js";
 
@@ -97,14 +97,13 @@ export default function ApprovalsPage() {
                       Step {(b.currentStepIndex ?? 0) + 1} of {b.approvalChainSnapshot?.length || 1}
                     </p>
                     {b.proofDocument ? (
-                      <a
-                        href={b.proofDocument.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => openProofDocument(b.id).catch((err) => alert(err.message))}
                         className="inline-block text-sm text-blue-300 hover:text-blue-200 mt-2"
                       >
                         📄 View proof document ({b.proofDocument.fileName})
-                      </a>
+                      </button>
                     ) : (
                       b.requireDocumentProof && (
                         <p className="text-xs text-amber-300/80 mt-2">

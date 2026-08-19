@@ -3,18 +3,26 @@
 // Why this exists at all: the app deploys as a single Vercel serverless
 // function (api/index.mjs, vercel.json) with a ~4.5 MB request body cap.
 // A 50 MB proof document CANNOT be routed through Express — it has to go
-// straight from the browser to Blob storage. This file owns the two server
+// straight from the browser to Blob storage. This file owns three server
 // responsibilities in that flow: (1) mint a scope-limited client token so
-// the browser can upload directly, and (2) re-verify what the browser says
-// it uploaded, because a client-supplied { url, size, contentType } is not
-// trustworthy on its own.
+// the browser can upload directly, (2) re-verify what the browser says it
+// uploaded, because a client-supplied { url, size, contentType } is not
+// trustworthy on its own, and (3) stream a document back to an authorized
+// viewer, since the store is PRIVATE -- there is no plain public URL
+// anyone can just open.
+//
 // generateClientTokenFromReadWriteToken lives under the /client subpath
 // (despite the name, it's meant to run on the server — it's the piece that
-// mints the token a browser then uses); head/del are server-side ops from
-// the root package. Confirmed against the installed package's actual
-// exports, not just docs prose, since these have moved between versions.
+// mints the token a browser then uses); head/del/get are server-side ops
+// from the root package. Confirmed against the installed package's actual
+// exports and types, not just docs prose, since these have moved between
+// versions -- including access: 'private' below, which is required to
+// match this project's Blob store (created as private, not public; a
+// public-access upload request against a private store is rejected
+// outright with a 400 on every attempt, which is what was actually
+// happening before this was set).
 import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
-import { head, del } from "@vercel/blob";
+import { head, del, get } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
 
 export const MAX_PROOF_DOCUMENT_BYTES = 5 * 1024 * 1024; // 50 MB
@@ -23,6 +31,7 @@ export const ALLOWED_PROOF_DOCUMENT_CONTENT_TYPES = [
   "image/jpeg",
   "image/png",
 ];
+const BLOB_ACCESS = "private";
 
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
@@ -79,6 +88,7 @@ export async function createProofDocumentUploadToken({ userId, fileName, content
   const clientToken = await generateClientTokenFromReadWriteToken({
     token: BLOB_TOKEN,
     pathname,
+    access: BLOB_ACCESS,
     allowedContentTypes: ALLOWED_PROOF_DOCUMENT_CONTENT_TYPES,
     maximumSizeInBytes: MAX_PROOF_DOCUMENT_BYTES,
     addRandomSuffix: false, // pathname is already unique (uuid-prefixed)
@@ -145,5 +155,31 @@ export async function deleteProofDocumentBlob(url) {
     // Non-fatal: an orphaned blob is a cost/cleanup issue, not a
     // correctness issue — never fail the caller's request over this.
     console.error("Failed to delete proof document blob:", err);
+  }
+}
+
+/**
+ * The store is private, so there is no plain URL an approver/booker can
+ * just open in a new tab — reading a proof document always goes through
+ * this server, which fetches it with the full read-write token and streams
+ * it back. Caller (proofDocumentController.js) is responsible for
+ * authorizing the request BEFORE calling this — this function itself does
+ * not check who's asking, only that the blob exists.
+ */
+export async function readProofDocumentStream(url) {
+  try {
+    const result = await get(url, { access: BLOB_ACCESS, token: BLOB_TOKEN });
+    if (!result) {
+      const err = new Error("Proof document not found in Blob storage.");
+      err.status = 404;
+      throw err;
+    }
+    return result; // { stream, headers, blob }
+  } catch (error) {
+    if (error.status) throw error;
+    const err = new Error("Could not read the proof document from Blob storage.");
+    err.status = 502;
+    err.cause = error;
+    throw err;
   }
 }
