@@ -22,8 +22,8 @@ const EMPTY_FORM = {
 };
 
 const MAX_APPROVAL_TIERS = 6;
-const emptyStep = (tier) => ({ tier, role: "APPROVER", escalationWindowHours: "24", assignedApproverId: "", requireDocumentProof: false });
-const EMPTY_CHAIN_FORM = { venueType: "", steps: [emptyStep(1)] };
+const emptyStep = (tier) => ({ tier, role: "APPROVER", escalationWindowHours: "24", assignedApproverIds: [], requireDocumentProof: false });
+const EMPTY_CHAIN_FORM = { venueType: "", minAdvanceNoticeHours: "", steps: [emptyStep(1)] };
 
 const TABS = [
   { id: "venues", label: "Venues" },
@@ -162,12 +162,20 @@ export default function AdminVenuesPage() {
     setChainFormError("");
     setChainForm({
       venueType: chain.venueType || "",
+      // US-C8 — chain-level field, "" (empty input) represents null/no minimum.
+      minAdvanceNoticeHours: chain.minAdvanceNoticeHours != null ? String(chain.minAdvanceNoticeHours) : "",
       steps: Array.isArray(chain.steps)
         ? chain.steps.map((s) => ({
             tier: s.tier,
             role: "APPROVER",
             escalationWindowHours: String(s.escalationWindowHours ?? ""),
-            assignedApproverId: s.assignedApproverId || "",
+            // US-C7 — normalize the legacy singular field (chains saved
+            // before this change) into the array shape the UI now uses.
+            assignedApproverIds: Array.isArray(s.assignedApproverIds)
+              ? s.assignedApproverIds
+              : s.assignedApproverId
+              ? [s.assignedApproverId]
+              : [],
             requireDocumentProof: !!s.requireDocumentProof,
           }))
         : [],
@@ -196,7 +204,7 @@ export default function AdminVenuesPage() {
           // Renumbering can shift a step onto a different tier — an
           // approver assigned to the old tier number may no longer be
           // valid, so clear the assignment rather than silently mismatch it.
-          return newTier === s.tier ? s : { ...s, tier: newTier, assignedApproverId: "" };
+          return newTier === s.tier ? s : { ...s, tier: newTier, assignedApproverIds: [] };
         });
       return { ...prev, steps };
     });
@@ -209,10 +217,19 @@ export default function AdminVenuesPage() {
     }));
   };
 
-  const updateTierApprover = (index, value) => {
+  // US-C7 — toggles one approver's membership in a tier's approver list
+  // (checkbox behavior: present -> remove, absent -> add).
+  const toggleTierApprover = (index, approverId) => {
     setChainForm((prev) => ({
       ...prev,
-      steps: prev.steps.map((s, i) => (i === index ? { ...s, assignedApproverId: value } : s)),
+      steps: prev.steps.map((s, i) => {
+        if (i !== index) return s;
+        const current = s.assignedApproverIds || [];
+        const next = current.includes(approverId)
+          ? current.filter((id) => id !== approverId)
+          : [...current, approverId];
+        return { ...s, assignedApproverIds: next };
+      }),
     }));
   };
 
@@ -243,21 +260,27 @@ export default function AdminVenuesPage() {
       setChainFormError("Every tier needs a positive escalation window (hours).");
       return;
     }
+    if (chainForm.minAdvanceNoticeHours !== "" && Number(chainForm.minAdvanceNoticeHours) < 0) {
+      setChainFormError("Minimum advance notice can't be negative.");
+      return;
+    }
 
     const steps = chainForm.steps.map((s) => ({
       tier: s.tier,
       role: "APPROVER",
       escalationWindowHours: Number(s.escalationWindowHours),
-      assignedApproverId: s.assignedApproverId || null,
+      assignedApproverIds: Array.isArray(s.assignedApproverIds) ? s.assignedApproverIds.filter(Boolean) : [],
       requireDocumentProof: !!s.requireDocumentProof,
     }));
+    const minAdvanceNoticeHours =
+      chainForm.minAdvanceNoticeHours === "" ? null : Number(chainForm.minAdvanceNoticeHours);
 
     setChainSubmitting(true);
     try {
       if (chainEditing === "new") {
-        await createApprovalChain({ venueType: chainForm.venueType.trim(), steps });
+        await createApprovalChain({ venueType: chainForm.venueType.trim(), steps, minAdvanceNoticeHours });
       } else {
-        await updateApprovalChain(chainEditing.id, { steps });
+        await updateApprovalChain(chainEditing.id, { steps, minAdvanceNoticeHours });
       }
       closeChainModal();
       load();
@@ -415,19 +438,32 @@ export default function AdminVenuesPage() {
                           {(c.steps || []).length === 0 ? (
                             <span className="text-emerald-300/80 italic">No approval required (auto-approve)</span>
                           ) : (
-                            c.steps
-                              .slice()
-                              .sort((a, b) => a.tier - b.tier)
-                              .map((s) => {
-                                const assigned = s.assignedApproverId
-                                  ? approvers.find((a) => a.id === s.assignedApproverId)
-                                  : null;
-                                const who = s.assignedApproverId
-                                  ? assigned?.name || "unknown user"
-                                  : "any";
-                                return `T${s.tier} (${s.escalationWindowHours}h, ${who})`;
-                              })
-                              .join(", ")
+                            <>
+                              {c.steps
+                                .slice()
+                                .sort((a, b) => a.tier - b.tier)
+                                .map((s) => {
+                                  const ids = Array.isArray(s.assignedApproverIds)
+                                    ? s.assignedApproverIds
+                                    : s.assignedApproverId
+                                    ? [s.assignedApproverId]
+                                    : [];
+                                  const who =
+                                    ids.length === 0
+                                      ? "any"
+                                      : ids
+                                          .map((id) => approvers.find((a) => a.id === id)?.name || "unknown user")
+                                          .join(" / ");
+                                  return `T${s.tier} (${s.escalationWindowHours}h, ${who})`;
+                                })
+                                .join(", ")}
+                              {c.minAdvanceNoticeHours != null && (
+                                <span className="text-amber-300/70">
+                                  {" "}
+                                  · {c.minAdvanceNoticeHours}h notice required
+                                </span>
+                              )}
+                            </>
                           )}
                         </td>
                         <td className="p-4 text-right">
@@ -605,6 +641,25 @@ export default function AdminVenuesPage() {
             </div>
 
             <div>
+              <label htmlFor="chain-min-advance-notice" className="block text-sm text-blue-100 mb-1">
+                Minimum advance notice (hours)
+              </label>
+              <input
+                id="chain-min-advance-notice"
+                type="number"
+                min="0"
+                value={chainForm.minAdvanceNoticeHours}
+                onChange={(e) => setChainForm({ ...chainForm, minAdvanceNoticeHours: e.target.value })}
+                placeholder="No minimum"
+                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              />
+              <p className="text-xs text-blue-300/50 mt-1">
+                How far ahead a booking must be submitted, so there's time to approve it before the
+                event. Leave blank for no minimum.
+              </p>
+            </div>
+
+            <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-sm text-blue-100">
                   Approval Tiers ({chainForm.steps.length}/{MAX_APPROVAL_TIERS}){" "}
@@ -657,26 +712,37 @@ export default function AdminVenuesPage() {
                             ✕
                           </button>
                         </div>
-                        <div className="flex items-center gap-2 pl-[4.5rem]">
-                          <select
-                            value={step.assignedApproverId}
-                            onChange={(e) => updateTierApprover(i, e.target.value)}
-                            className="flex-1 px-2 py-1.5 bg-slate-800 border border-white/20 rounded-lg text-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-                          >
-                            <option value="">Any approver at Tier {step.tier}</option>
-                            {tierApprovers.map((a) => (
-                              <option key={a.id} value={a.id}>
-                                {a.name} ({a.email})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        {tierApprovers.length === 0 && (
-                          <p className="text-[11px] text-amber-300/70 pl-[4.5rem]">
-                            No users are set as Tier {step.tier} approvers yet — assign one from User
-                            Management first, or leave this on &ldquo;Any approver&rdquo;.
+                        <div className="pl-[4.5rem]">
+                          <p className="text-xs text-blue-200/60 mb-1">
+                            Approvers for Tier {step.tier}
+                            {(step.assignedApproverIds || []).length === 0 && (
+                              <span className="text-blue-300/40"> — none checked = any approver at this tier</span>
+                            )}
                           </p>
-                        )}
+                          {tierApprovers.length === 0 ? (
+                            <p className="text-[11px] text-amber-300/70">
+                              No users are set as Tier {step.tier} approvers yet — assign one from User
+                              Management first, or leave this on &ldquo;Any approver&rdquo;.
+                            </p>
+                          ) : (
+                            <div className="max-h-32 overflow-y-auto space-y-1 bg-slate-800/60 border border-white/10 rounded-lg p-2">
+                              {tierApprovers.map((a) => (
+                                <label
+                                  key={a.id}
+                                  className="flex items-center gap-2 text-xs text-blue-200/80 cursor-pointer"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={(step.assignedApproverIds || []).includes(a.id)}
+                                    onChange={() => toggleTierApprover(i, a.id)}
+                                    className="rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
+                                  />
+                                  {a.name} ({a.email})
+                                </label>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                         <label className="flex items-center gap-2 pl-[4.5rem] text-xs text-blue-200/70 cursor-pointer">
                           <input
                             type="checkbox"

@@ -66,6 +66,11 @@ export async function getAllVenues(req, res, next) {
         capacity: venue.capacity,
         attributes: venue.attributes,
         approvalChainId: venue.approvalChainId,
+        // US-C8 — joined from the venue's approval chain so the booking
+        // modal can warn/block before submitting; the server enforces this
+        // independently in bookingController.js regardless of what the
+        // client does with it.
+        minAdvanceNoticeHours: venue.approvalChain?.minAdvanceNoticeHours ?? null,
         blocks: (venue.venueBlocks || []).map((b) => ({
           id: b.id,
           startAt: b.startAt,
@@ -128,6 +133,7 @@ export async function getVenueById(req, res, next) {
         capacity: venue.capacity,
         attributes: venue.attributes,
         approvalChainId: venue.approvalChainId,
+        minAdvanceNoticeHours: venue.approvalChain?.minAdvanceNoticeHours ?? null,
         blocks: venue.venueBlocks || [],
       },
     });

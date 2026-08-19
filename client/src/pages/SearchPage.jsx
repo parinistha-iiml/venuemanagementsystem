@@ -111,6 +111,20 @@ export default function SearchPage() {
 
   const fmtSlotTime = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
+  // US-C8 — the venue's approval chain can require bookings be submitted a
+  // minimum number of hours before the event, so there's time to approve
+  // them. Same "compute from the form, null when not applicable" pattern
+  // as conflictingSlot above; the server enforces this independently in
+  // bookingController.js regardless of what this client-side check does.
+  const insufficientNotice = (() => {
+    const minHours = showBookingModal?.minAdvanceNoticeHours;
+    if (minHours == null || !bookingForm.date || !bookingForm.startTime) return null;
+    const proposedStart = new Date(`${bookingForm.date}T${bookingForm.startTime}`);
+    if (Number.isNaN(proposedStart.getTime())) return null;
+    const hoursUntilStart = (proposedStart.getTime() - Date.now()) / (60 * 60 * 1000);
+    return hoursUntilStart < minHours ? minHours : null;
+  })();
+
   const handleBooking = async (e) => {
     e.preventDefault();
     setBookingError("");
@@ -118,6 +132,12 @@ export default function SearchPage() {
     if (conflictingSlot) {
       setBookingError(
         `This overlaps an existing booking (${fmtSlotTime(conflictingSlot.startAt)}–${fmtSlotTime(conflictingSlot.endAt)}). Please choose a different time.`
+      );
+      return;
+    }
+    if (insufficientNotice != null) {
+      setBookingError(
+        `This venue requires bookings at least ${insufficientNotice} hour${insufficientNotice === 1 ? "" : "s"} in advance, so there's time for approval.`
       );
       return;
     }
@@ -324,6 +344,13 @@ export default function SearchPage() {
                   </div>
                 )}
 
+                {insufficientNotice != null && (
+                  <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200 text-sm">
+                    This venue requires bookings at least {insufficientNotice} hour{insufficientNotice === 1 ? "" : "s"} in
+                    advance, so there's time for approval. Please choose a later date/time.
+                  </div>
+                )}
+
                 <ProofDocumentUpload
                   value={proofDocument}
                   onUploaded={setProofDocument}
@@ -344,7 +371,7 @@ export default function SearchPage() {
                     type="submit"
                     id="submit-booking-btn"
                     loading={submitting}
-                    disabled={!!conflictingSlot}
+                    disabled={!!conflictingSlot || insufficientNotice != null}
                     className="flex-1"
                   >
                     Submit Request

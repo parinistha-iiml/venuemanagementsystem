@@ -111,6 +111,13 @@ model ApprovalChain {
   venueType String
   version   Int      @default(1)
   steps     Json
+  // Chain-level, not per-step (specs/US-C8) — minimum notice, in hours,
+  // between when a booking is submitted and its event start time. Null
+  // means no minimum enforced (existing behavior, unchanged). Enforced
+  // server-side at booking creation (bookingController.js); the booking
+  // modal also warns/blocks client-side using the same value, but the
+  // server check is the actual guarantee.
+  minAdvanceNoticeHours Int?
   updatedAt DateTime @updatedAt @db.Timestamptz
 
   venues Venue[]

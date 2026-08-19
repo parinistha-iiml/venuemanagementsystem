@@ -238,6 +238,18 @@ async function validateStepApprovers(steps) {
 }
 
 /**
+ * US-C8 — chain-level (not per-step). null/undefined means "no minimum" and
+ * is always valid; when set, must be a non-negative finite number.
+ */
+function validateMinAdvanceNoticeHours(value) {
+  if (value == null) return null;
+  if (!Number.isFinite(Number(value)) || Number(value) < 0) {
+    return "minAdvanceNoticeHours must be a non-negative number of hours, or omitted/null for no minimum.";
+  }
+  return null;
+}
+
+/**
  * GET /api/admin/approval-chains — list chains for the venue add/edit form's
  * approvalChainId picker (Admin only). Bare array, matching listUsers/listAuditLogs.
  */
@@ -259,7 +271,7 @@ export async function listApprovalChains(req, res, next) {
  */
 export async function createApprovalChain(req, res, next) {
   try {
-    const { venueType, steps } = req.body;
+    const { venueType, steps, minAdvanceNoticeHours } = req.body;
 
     if (!venueType || typeof venueType !== "string") {
       return res.status(400).json({ error: "venueType is required." });
@@ -267,6 +279,10 @@ export async function createApprovalChain(req, res, next) {
     const stepsError = validateApprovalSteps(steps);
     if (stepsError) {
       return res.status(400).json({ error: stepsError });
+    }
+    const noticeError = validateMinAdvanceNoticeHours(minAdvanceNoticeHours);
+    if (noticeError) {
+      return res.status(400).json({ error: noticeError });
     }
 
     const orderedSteps = [...steps]
@@ -286,7 +302,12 @@ export async function createApprovalChain(req, res, next) {
 
     const chain = await prisma.$transaction(async (tx) => {
       const created = await tx.approvalChain.create({
-        data: { venueType, steps: orderedSteps, version: 1 },
+        data: {
+          venueType,
+          steps: orderedSteps,
+          version: 1,
+          minAdvanceNoticeHours: minAdvanceNoticeHours == null ? null : Number(minAdvanceNoticeHours),
+        },
       });
 
       await tx.auditLog.create({
@@ -316,11 +337,15 @@ export async function createApprovalChain(req, res, next) {
 export async function updateApprovalChain(req, res, next) {
   try {
     const { id } = req.params;
-    const { steps } = req.body;
+    const { steps, minAdvanceNoticeHours } = req.body;
 
     const stepsError = validateApprovalSteps(steps);
     if (stepsError) {
       return res.status(400).json({ error: stepsError });
+    }
+    const noticeError = validateMinAdvanceNoticeHours(minAdvanceNoticeHours);
+    if (noticeError) {
+      return res.status(400).json({ error: noticeError });
     }
 
     const orderedSteps = [...steps]
@@ -348,7 +373,11 @@ export async function updateApprovalChain(req, res, next) {
 
       const updated = await tx.approvalChain.update({
         where: { id },
-        data: { steps: orderedSteps, version: existing.version + 1 },
+        data: {
+          steps: orderedSteps,
+          version: existing.version + 1,
+          minAdvanceNoticeHours: minAdvanceNoticeHours == null ? null : Number(minAdvanceNoticeHours),
+        },
       });
 
       await tx.auditLog.create({

@@ -67,6 +67,20 @@ export async function createBooking(req, res, next) {
       return res.status(404).json({ error: "Venue not found" });
     }
 
+    // US-C8 — chain-level minimum notice between submission and event
+    // start. This is the actual guarantee; the booking modal's warning is
+    // just UX on top of this. ADMIN is exempt (matches the existing pattern
+    // of ADMIN bypassing other booking-time restrictions in this file).
+    const minAdvanceNoticeHours = venue.approvalChain?.minAdvanceNoticeHours;
+    if (minAdvanceNoticeHours != null && req.user.role !== Role.ADMIN) {
+      const hoursUntilStart = (start.getTime() - Date.now()) / (60 * 60 * 1000);
+      if (hoursUntilStart < minAdvanceNoticeHours) {
+        return res.status(400).json({
+          error: `This venue requires bookings at least ${minAdvanceNoticeHours} hour${minAdvanceNoticeHours === 1 ? "" : "s"} in advance, so there's time for approval.`,
+        });
+      }
+    }
+
     const chainSnapshot = (venue.approvalChain?.steps || [])
     // An empty chain (0 approval tiers) means this venue type requires no
     // sign-off — the booking goes straight to APPROVED instead of PENDING.
