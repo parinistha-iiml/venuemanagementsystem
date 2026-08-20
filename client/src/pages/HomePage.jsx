@@ -4,12 +4,13 @@
 // links to the booker's other pages as cards.
 //
 // The assistant stays strictly read-only per chatController.js's design:
-// it can search venues via a tool call but never books on the booker's
-// behalf. The one action available here is "Book" on a venue result that
-// came from a search with a concrete time window (searchWindow in the
-// response) — clicking it opens the real BookingModal prefilled with that
-// venue + time; submitting still goes through the normal createBooking
-// flow like every other entry point.
+// it can search venues (loose browsing) or propose a specific venue+window
+// once the booker has explicitly confirmed all three of venue/date/time in
+// conversation -- it never books on the booker's behalf. The ONLY action
+// available here is "Book" on a confirmed proposal (res.proposal) -- never
+// on a raw search_venues result -- which opens the real BookingModal
+// prefilled with that venue + time; submitting still goes through the
+// normal createBooking flow.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -36,9 +37,18 @@ function splitIsoForPrefill(iso) {
   };
 }
 
+const fmtProposalTime = (iso) =>
+  new Date(iso).toLocaleString("en-IN", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
 export default function HomePage() {
   const { user } = useAuth();
-  const [messages, setMessages] = useState([]); // [{ role, text, venues?, searchWindow? }]
+  const [messages, setMessages] = useState([]); // [{ role, text, venues?, proposal? }]
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState(null);
@@ -66,7 +76,7 @@ export default function HomePage() {
       const res = await sendChatMessage(trimmed, history);
       setMessages((prev) => [
         ...prev,
-        { role: "model", text: res.reply, venues: res.venues || null, searchWindow: res.searchWindow || null },
+        { role: "model", text: res.reply, venues: res.venues || null, proposal: res.proposal || null },
       ]);
     } catch (err) {
       setError(err.message || "Something went wrong reaching the assistant.");
@@ -75,12 +85,13 @@ export default function HomePage() {
     }
   }
 
-  // "The user chooses a specific venue and time in chat" — the trigger is
-  // clicking Book on a result card that has a concrete window attached.
-  function handleBookVenue(venue, searchWindow) {
-    const { date, time: startTime } = splitIsoForPrefill(searchWindow.startAt);
-    const { time: endTime } = splitIsoForPrefill(searchWindow.endAt);
-    setBookingPrefill({ venue, date, startTime, endTime });
+  // The trigger is a CONFIRMED proposal from the server (propose_booking) —
+  // only set once the model believes venue, date, and time were all
+  // explicitly stated by the booker, and re-validated as still available.
+  function handleBookProposal(proposal) {
+    const { date, time: startTime } = splitIsoForPrefill(proposal.timeslot.startAt);
+    const { time: endTime } = splitIsoForPrefill(proposal.timeslot.endAt);
+    setBookingPrefill({ venue: proposal.venue, date, startTime, endTime });
   }
 
   const hasConversation = messages.length > 0;
@@ -92,7 +103,7 @@ export default function HomePage() {
           <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
             <h1 className="text-3xl font-bold text-white mb-2">Hi{user?.name ? `, ${user.name}` : ""}!</h1>
             <p className="text-blue-200/60 mb-10">
-              Tell me what you need — e.g. &ldquo;a room for 40 people with a projector on Friday afternoon&rdquo;
+              Tell me what you need — e.g. &ldquo;a room for 40 people with a projector&rdquo; — I&rsquo;ll help you narrow it down to a venue, date, and time.
             </p>
 
             <form onSubmit={handleSend} className="w-full max-w-2xl">
@@ -146,29 +157,40 @@ export default function HomePage() {
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{m.text}</p>
+
+                    {/* Loose search results — informational only, never a Book action. */}
                     {m.venues && m.venues.length > 0 && (
                       <div className="mt-3 space-y-2">
                         {m.venues.map((v) => (
                           <div
                             key={v.id}
-                            className="rounded-xl bg-black/30 border border-neon-border px-3 py-2 flex items-center justify-between gap-3"
+                            className="rounded-xl bg-black/30 border border-neon-border px-3 py-2"
                           >
-                            <div className="min-w-0">
-                              <p className="text-white text-xs font-medium truncate">{v.name}</p>
-                              <p className="text-zinc-400 text-[11px]">
-                                {v.type} · seats {v.capacity} · {v.location}
-                              </p>
-                            </div>
-                            {m.searchWindow && (
-                              <button
-                                onClick={() => handleBookVenue(v, m.searchWindow)}
-                                className="shrink-0 bg-neon-primary text-neon-primary-foreground rounded-full px-3 py-1.5 text-xs font-medium hover:brightness-110 transition"
-                              >
-                                Book
-                              </button>
-                            )}
+                            <p className="text-white text-xs font-medium truncate">{v.name}</p>
+                            <p className="text-zinc-400 text-[11px]">
+                              {v.type} · seats {v.capacity} · {v.location}
+                            </p>
                           </div>
                         ))}
+                      </div>
+                    )}
+
+                    {/* Confirmed proposal — the ONLY place a Book action appears. */}
+                    {m.proposal && (
+                      <div className="mt-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3 py-2.5 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-white text-xs font-medium truncate">{m.proposal.venue.name}</p>
+                          <p className="text-emerald-200/70 text-[11px]">
+                            {fmtProposalTime(m.proposal.timeslot.startAt)} – {fmtProposalTime(m.proposal.timeslot.endAt)}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleBookProposal(m.proposal)}
+                          className="shrink-0 bg-neon-primary text-neon-primary-foreground rounded-full px-3 py-1.5 text-xs font-medium hover:brightness-110 transition"
+                        >
+                          Book
+                        </button>
                       </div>
                     )}
                   </div>
@@ -177,7 +199,7 @@ export default function HomePage() {
               {isSending && (
                 <div className="flex justify-start">
                   <div className="bg-white/5 border border-neon-border rounded-2xl px-4 py-2.5 text-sm text-zinc-400">
-                    Searching…
+                    Thinking…
                   </div>
                 </div>
               )}

@@ -118,17 +118,19 @@ export const contracts = Object.freeze({
 
   // Response of POST /chat/message — the AI booking-assistant prototype
   // (chatController.js). Read-only by design: the model can only search
-  // venues via a tool call, never create a booking itself — see the
-  // comment atop chatController.js. searchWindow echoes back the
-  // startAt/endAt the model's most recent search_venues call used (null if
-  // the search had no time window), so the Home page's chat can offer a
-  // "Book" action on a result with a concrete slot to prefill — the
-  // booking itself still always goes through the normal
+  // venues (search_venues) or re-validate+propose a specific venue+window
+  // (propose_booking) — it never creates a booking itself; see the comment
+  // atop chatController.js. `proposal` is set ONLY by a successful
+  // propose_booking call, which the model may only make once the booker
+  // has explicitly confirmed venue, date, AND time in conversation — this
+  // is the sole, structural signal the Home page's chat uses to show a
+  // "Book" action (never inferred from search_venues results or reply
+  // text). The booking itself still always goes through the normal
   // BookingModal/createBooking flow, never straight from chat.
   ChatMessageResponse: {
     reply: "string",
     venues: "VenueSearchResultDTO[] | null",
-    searchWindow: "{ startAt: datetime, endAt: datetime } | null",
+    proposal: "{ venue: { id, name, type, location, capacity }, timeslot: { startAt: datetime, endAt: datetime } } | null",
   },
 
   DelegationRequest: {
@@ -141,5 +143,19 @@ export const contracts = Object.freeze({
     userId: "string",
     role: "Role enum",
     approverTier: "number | null — required when role is 'APPROVER'",
+  },
+
+  // POST /bookings/:id/flag-issue — booker reports a venue problem (e.g.
+  // "mic not working") for one of their own bookings. Notifies the venue's
+  // CURRENT last-tier approver(s) (same rule as Block Venue access) — never
+  // the historical approver on the booking's own approvalChainSnapshot,
+  // which could be stale. Doesn't change the booking's own status.
+  FlagBookingIssueRequest: {
+    description: "string",
+  },
+
+  FlagBookingIssueResponse: {
+    bookingId: "string",
+    notifiedCount: "number",
   },
 });
