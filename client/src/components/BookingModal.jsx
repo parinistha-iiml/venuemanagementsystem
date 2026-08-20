@@ -278,7 +278,7 @@ export default function BookingModal({
             />
 
             <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-              <p className="text-red-200 text-xs">
+              <p className="text-red-900 text-xs">
                 ⚠️ Changing date, time, or venue after submission will re-trigger the approval process.
               </p>
             </div>
