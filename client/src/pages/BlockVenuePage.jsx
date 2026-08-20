@@ -309,7 +309,7 @@ export default function BlockVenuePage() {
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-white">Block Venue</h1>
+            <h1 className="text-2xl font-bold text-neon-ink">Block Venue</h1>
             <p className="text-blue-200/60 mt-1">
               Reserve off-limits periods — class, cleaning, maintenance — on venues where you&rsquo;re the final approver
               {user?.role === "ADMIN" ? " (as Admin, this applies to any venue)" : ""}.
@@ -332,7 +332,7 @@ export default function BlockVenuePage() {
             <button
               onClick={() => setSuccessMessage("")}
               aria-label="Dismiss"
-              className="text-emerald-300/60 hover:text-white shrink-0 leading-none text-lg"
+              className="text-emerald-300/60 hover:text-neon-ink shrink-0 leading-none text-lg"
             >
               ×
             </button>
@@ -359,7 +359,7 @@ export default function BlockVenuePage() {
                 id="venue-select"
                 value={selectedVenueId}
                 onChange={(e) => setSelectedVenueId(e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               >
                 {venues.map((v) => (
                   <option key={v.id} value={v.id} className="bg-slate-800">
@@ -383,7 +383,7 @@ export default function BlockVenuePage() {
                   <Card key={b.id}>
                     <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                       <div className="flex-1">
-                        <p className="text-white font-medium">{b.reason}</p>
+                        <p className="text-neon-ink font-medium">{b.reason}</p>
                         <p className="text-blue-200/60 text-sm mt-1">
                           📅 {fmt(b.startAt)} – {fmt(b.endAt)}
                           {b.recurring && (
@@ -436,7 +436,7 @@ export default function BlockVenuePage() {
                   value={form.startAt}
                   onChange={(e) => setForm({ ...form, startAt: e.target.value })}
                   min={nowDateTimeLocalStr()}
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   required
                 />
               </div>
@@ -450,7 +450,7 @@ export default function BlockVenuePage() {
                   value={form.endAt}
                   onChange={(e) => setForm({ ...form, endAt: e.target.value })}
                   min={form.startAt || nowDateTimeLocalStr()}
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   required
                 />
               </div>
@@ -465,7 +465,7 @@ export default function BlockVenuePage() {
                 value={form.reason}
                 onChange={(e) => setForm({ ...form, reason: e.target.value })}
                 placeholder="e.g. Weekly class, Deep cleaning"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 required
               />
             </div>
@@ -533,7 +533,7 @@ export default function BlockVenuePage() {
                     value={form.recurUntil}
                     onChange={(e) => setForm({ ...form, recurUntil: e.target.value })}
                     min={form.startAt ? form.startAt.slice(0, 10) : nowDateTimeLocalStr().slice(0, 10)}
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     required={form.recurring}
                   />
                 </div>

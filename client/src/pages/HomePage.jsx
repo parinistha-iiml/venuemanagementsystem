@@ -101,7 +101,7 @@ export default function HomePage() {
       <div className="flex flex-col h-full min-h-[calc(100vh-8rem)]">
         {!hasConversation && (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
-            <h1 className="text-3xl font-bold text-white mb-2">Hi{user?.name ? `, ${user.name}` : ""}!</h1>
+            <h1 className="text-3xl font-bold text-neon-ink mb-2">Hi{user?.name ? `, ${user.name}` : ""}!</h1>
             <p className="text-blue-200/60 mb-10">
               Tell me what you need — e.g. &ldquo;a room for 40 people with a projector&rdquo; — I&rsquo;ll help you narrow it down to a venue, date, and time.
             </p>
@@ -113,7 +113,7 @@ export default function HomePage() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Describe what you need…"
-                  className="flex-1 bg-transparent text-white placeholder:text-zinc-500 focus:outline-none text-sm"
+                  className="flex-1 bg-transparent text-neon-ink placeholder:text-zinc-500 focus:outline-none text-sm"
                   autoFocus
                 />
                 <button
@@ -133,7 +133,7 @@ export default function HomePage() {
                     <div className="flex items-start gap-3">
                       <span className="text-2xl">{card.icon}</span>
                       <div>
-                        <p className="text-white font-medium text-sm">{card.label}</p>
+                        <p className="text-neon-ink font-medium text-sm">{card.label}</p>
                         <p className="text-blue-200/50 text-xs mt-0.5">{card.description}</p>
                       </div>
                     </div>
@@ -166,7 +166,7 @@ export default function HomePage() {
                             key={v.id}
                             className="rounded-xl bg-black/30 border border-neon-border px-3 py-2"
                           >
-                            <p className="text-white text-xs font-medium truncate">{v.name}</p>
+                            <p className="text-neon-ink text-xs font-medium truncate">{v.name}</p>
                             <p className="text-zinc-400 text-[11px]">
                               {v.type} · seats {v.capacity} · {v.location}
                             </p>
@@ -179,7 +179,7 @@ export default function HomePage() {
                     {m.proposal && (
                       <div className="mt-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3 py-2.5 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-white text-xs font-medium truncate">{m.proposal.venue.name}</p>
+                          <p className="text-neon-ink text-xs font-medium truncate">{m.proposal.venue.name}</p>
                           <p className="text-emerald-200/70 text-[11px]">
                             {fmtProposalTime(m.proposal.timeslot.startAt)} – {fmtProposalTime(m.proposal.timeslot.endAt)}
                           </p>
@@ -213,7 +213,7 @@ export default function HomePage() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Describe what you need…"
-                  className="flex-1 bg-transparent text-white placeholder:text-zinc-500 focus:outline-none text-sm"
+                  className="flex-1 bg-transparent text-neon-ink placeholder:text-zinc-500 focus:outline-none text-sm"
                   disabled={isSending}
                 />
                 <button

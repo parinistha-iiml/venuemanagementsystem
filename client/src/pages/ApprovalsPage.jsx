@@ -56,7 +56,7 @@ export default function ApprovalsPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">Pending Approvals</h1>
+          <h1 className="text-2xl font-bold text-neon-ink">Pending Approvals</h1>
           <p className="text-blue-200/60 mt-1">Requests awaiting your tier decision</p>
         </div>
 
@@ -81,7 +81,7 @@ export default function ApprovalsPage() {
                 <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-1">
-                      <h3 className="text-lg font-semibold text-white">{b.venue?.name}</h3>
+                      <h3 className="text-lg font-semibold text-neon-ink">{b.venue?.name}</h3>
                       <Badge status={b.status} />
                     </div>
                     <p className="text-blue-200/60 text-sm">
@@ -157,7 +157,7 @@ export default function ApprovalsPage() {
                   placeholder={activeDecision.decision === "REJECT" ? "Reason for rejection (required)" : "Optional comment"}
                   rows={3}
                   required={activeDecision.decision === "REJECT"}
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
               <div className="flex gap-3">

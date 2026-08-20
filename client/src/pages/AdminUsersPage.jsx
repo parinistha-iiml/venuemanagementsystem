@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
   return (
     <Layout>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-white">User Management</h1>
+        <h1 className="text-2xl font-bold text-neon-ink">User Management</h1>
 
         {error && (
           <div className="p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200">{error}</div>
@@ -78,7 +78,7 @@ export default function AdminUsersPage() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id} className="border-b border-white/5 hover:bg-white/5 transition">
-                    <td className="p-4 text-white font-medium">{u.name}</td>
+                    <td className="p-4 text-neon-ink font-medium">{u.name}</td>
                     <td className="p-4 text-blue-200/60">{u.email}</td>
                     <td className="p-4">
                       <Badge status={u.role} />
@@ -117,7 +117,7 @@ export default function AdminUsersPage() {
                   id="role-select"
                   value={roleForm.role}
                   onChange={(e) => setRoleForm({ ...roleForm, role: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-800 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-slate-800 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 >
                   <option value="BOOKER">Booker</option>
                   <option value="APPROVER">Approver</option>
@@ -137,7 +137,7 @@ export default function AdminUsersPage() {
                     value={roleForm.approverTier}
                     onChange={(e) => setRoleForm({ ...roleForm, approverTier: e.target.value })}
                     required
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
                 </div>
               )}

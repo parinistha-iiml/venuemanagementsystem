@@ -35,7 +35,7 @@ export default function MyNotificationsPage() {
   return (
     <Layout>
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold text-white mb-1">My Notifications</h1>
+        <h1 className="text-2xl font-bold text-neon-ink mb-1">My Notifications</h1>
         <p className="text-blue-200/60 text-sm mb-6">
           A log of every notification sent to you — same content as the emails.
         </p>
@@ -55,7 +55,7 @@ export default function MyNotificationsPage() {
             return (
               <Card key={n.id} hover={false} className={isUnread ? "border-blue-500/30" : ""}>
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium text-white">{n.subject}</p>
+                  <p className="font-medium text-neon-ink">{n.subject}</p>
                   {isUnread && (
                     <span className="text-[10px] uppercase tracking-wide text-blue-300 bg-blue-600/20 px-1.5 py-0.5 rounded shrink-0">
                       New

@@ -57,7 +57,7 @@ export default function AvailabilityPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">Availability</h1>
+          <h1 className="text-2xl font-bold text-neon-ink">Availability</h1>
           <p className="text-blue-200/60 mt-1">
             See what&rsquo;s free at a glance, then double-click an open hourly slot to start a booking.
           </p>
@@ -80,7 +80,7 @@ export default function AvailabilityPage() {
             {sortedVenues.map((venue) => (
               <Card key={venue.id} className="flex flex-col justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-1">{venue.name}</h3>
+                  <h3 className="text-lg font-semibold text-neon-ink mb-1">{venue.name}</h3>
                   <p className="text-blue-200/60 text-sm mb-1">📍 {venue.location}</p>
                   <p className="text-blue-200/60 text-sm mb-1">👥 Capacity: {venue.capacity}</p>
                   <p className="text-blue-200/60 text-sm capitalize">🏷 {venue.type}</p>

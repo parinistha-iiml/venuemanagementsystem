@@ -203,7 +203,7 @@ export default function DashboardPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">My Bookings</h1>
+            <h1 className="text-2xl font-bold text-neon-ink">My Bookings</h1>
             <p className="text-blue-200/60 mt-1">Welcome back, {user?.name}</p>
           </div>
           <Link to="/search" id="new-booking-btn">
@@ -247,7 +247,7 @@ export default function DashboardPage() {
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-semibold text-white">
+                        <h3 className="text-lg font-semibold text-neon-ink">
                           {booking.venue?.name || "Unknown Venue"}
                         </h3>
                         <Badge status={booking.status} />
@@ -343,7 +343,7 @@ export default function DashboardPage() {
                     value={editForm.purpose}
                     onChange={(e) => setEditForm({ ...editForm, purpose: e.target.value })}
                     required
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
                 </div>
                 <div>
@@ -355,7 +355,7 @@ export default function DashboardPage() {
                     onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
                     min={todayDateStr()}
                     required
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
                   {checkingAvailability && (
                     <p className="text-xs text-blue-300/50 mt-1">Checking availability…</p>
@@ -375,7 +375,7 @@ export default function DashboardPage() {
                       value={editForm.startTime}
                       onChange={(e) => setEditForm({ ...editForm, startTime: e.target.value })}
                       required
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     />
                   </div>
                   <div>
@@ -386,7 +386,7 @@ export default function DashboardPage() {
                       value={editForm.endTime}
                       onChange={(e) => setEditForm({ ...editForm, endTime: e.target.value })}
                       required
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     />
                   </div>
                 </div>

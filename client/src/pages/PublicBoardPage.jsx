@@ -56,7 +56,7 @@ function VenueCard({ venue, onShowAvailability }) {
   return (
     <Card hover={false} className="p-0 overflow-hidden flex flex-col">
       <div className="p-4 pb-2">
-        <p className="text-white font-semibold text-base leading-snug truncate">{venue.name}</p>
+        <p className="text-neon-ink font-semibold text-base leading-snug truncate">{venue.name}</p>
         <p className="text-blue-300/50 text-xs mt-0.5 capitalize truncate">{venue.type || "Venue"}</p>
       </div>
 
@@ -150,9 +150,9 @@ export default function PublicBoardPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl mb-3 shadow-lg">
-            <span className="text-white text-xl">🏛</span>
+            <span className="text-neon-ink text-xl">🏛</span>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Venue Availability</h1>
+          <h1 className="text-3xl font-bold text-neon-ink mb-2">Venue Availability</h1>
           <p className="text-blue-200/60">IIM Lucknow Campus &middot; Public Board</p>
         </div>
 
@@ -164,7 +164,7 @@ export default function PublicBoardPage() {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
           <div>
@@ -174,7 +174,7 @@ export default function PublicBoardPage() {
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
           <Button onClick={() => load()} id="pub-search-btn" className="px-6">
