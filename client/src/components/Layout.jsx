@@ -71,16 +71,16 @@ export default function Layout({ children }) {
         <div className="p-6 border-b border-neon-border flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gradient-to-br from-neon-primary to-neon-secondary rounded-2xl flex items-center justify-center shadow-lg">
-              <span className="text-white text-lg">🏛</span>
+              <span className="text-neon-ink text-lg">🏛</span>
             </div>
             <div>
-              <h2 className="text-white font-bold text-sm">Venue Booking</h2>
-              <p className="text-zinc-500 text-xs">IIM Lucknow</p>
+              <h2 className="text-neon-ink font-bold text-sm">Venue Booking</h2>
+              <p className="text-neon-muted-foreground text-xs">IIM Lucknow</p>
             </div>
           </div>
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden text-zinc-400 hover:text-white p-1"
+            className="md:hidden text-neon-muted-foreground hover:text-neon-ink p-1"
           >
             ✕
           </button>
@@ -96,8 +96,8 @@ export default function Layout({ children }) {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-full text-sm transition-all duration-200 ${
                   isActive
-                    ? "bg-neon-primary/15 text-white border border-neon-primary/40 font-medium shadow-sm"
-                    : "text-zinc-400 hover:text-white hover:bg-white/5"
+                    ? "bg-neon-primary/15 text-neon-ink border border-neon-primary/40 font-medium shadow-sm"
+                    : "text-neon-muted-foreground hover:text-neon-ink hover:bg-neon-muted/50"
                 }`
               }
             >
@@ -114,11 +114,11 @@ export default function Layout({ children }) {
               {user?.name?.charAt(0) || "?"}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-medium truncate">{user?.name}</p>
+              <p className="text-neon-ink text-sm font-medium truncate">{user?.name}</p>
               <div className="flex items-center gap-1 mt-0.5">
                 <Badge status={user?.role} className="text-[10px] py-0 px-1.5" />
                 {user?.approverTier && (
-                  <span className="text-[10px] text-zinc-500 font-mono">T{user.approverTier}</span>
+                  <span className="text-[10px] text-neon-muted-foreground font-mono">T{user.approverTier}</span>
                 )}
               </div>
             </div>
@@ -126,7 +126,7 @@ export default function Layout({ children }) {
           <button
             onClick={handleLogout}
             id="logout-btn"
-            className="w-full px-3 py-1.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 rounded-full transition text-left"
+            className="w-full px-3 py-1.5 text-sm text-red-600/80 hover:text-red-600 hover:bg-red-500/10 rounded-full transition text-left"
           >
             Sign Out
           </button>
@@ -139,7 +139,7 @@ export default function Layout({ children }) {
           <div className="flex items-center justify-between gap-3 px-4 md:px-8 py-3">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-zinc-300 hover:text-white rounded-full border border-neon-border shrink-0"
+              className="md:hidden p-2 text-neon-muted-foreground hover:text-neon-ink rounded-full border border-neon-border shrink-0"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? "✕" : "☰"}
@@ -149,7 +149,7 @@ export default function Layout({ children }) {
               <div className="hidden sm:flex items-center gap-2">
                 <Badge status={user?.role} className="text-[10px]" />
                 {user?.approverTier && (
-                  <span className="text-[10px] text-zinc-500 font-mono">Tier {user.approverTier}</span>
+                  <span className="text-[10px] text-neon-muted-foreground font-mono">Tier {user.approverTier}</span>
                 )}
               </div>
               {showBell && <NotificationBell />}
@@ -167,11 +167,11 @@ export default function Layout({ children }) {
                 {profileMenuOpen && (
                   <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-neon-border bg-neon-card/95 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
                     <div className="p-3 border-b border-neon-border">
-                      <p className="text-white text-sm font-medium truncate">{user?.name}</p>
+                      <p className="text-neon-ink text-sm font-medium truncate">{user?.name}</p>
                       <div className="flex items-center gap-1.5 mt-1">
                         <Badge status={user?.role} className="text-[10px] py-0 px-1.5" />
                         {user?.approverTier && (
-                          <span className="text-[10px] text-zinc-500 font-mono">Tier {user.approverTier}</span>
+                          <span className="text-[10px] text-neon-muted-foreground font-mono">Tier {user.approverTier}</span>
                         )}
                       </div>
                     </div>
@@ -181,7 +181,7 @@ export default function Layout({ children }) {
                         handleLogout();
                       }}
                       id="top-nav-logout-btn"
-                      className="w-full px-3 py-2.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 transition text-left"
+                      className="w-full px-3 py-2.5 text-sm text-red-600/80 hover:text-red-600 hover:bg-red-500/10 transition text-left"
                     >
                       Sign Out
                     </button>

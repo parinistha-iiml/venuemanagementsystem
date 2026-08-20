@@ -295,20 +295,20 @@ export default function AdminVenuesPage() {
     <Layout>
       <div className="space-y-10">
         <div>
-          <h1 className="text-2xl font-bold text-white">Customize Venues</h1>
-          <p className="text-blue-200/60 mt-1">
+          <h1 className="text-2xl font-bold text-neon-ink">Customize Venues</h1>
+          <p className="text-neon-muted-foreground mt-1">
             Manage campus venues and the approval chains they route through, in one place.
           </p>
         </div>
 
         {error && (
-          <div className="p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200">
+          <div className="p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-red-800">
             {error}
           </div>
         )}
 
         {/* ---------------- Tabs ---------------- */}
-        <div className="flex gap-1 border-b border-white/10">
+        <div className="flex gap-1 border-b border-neon-border">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -316,8 +316,8 @@ export default function AdminVenuesPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition ${
                 activeTab === tab.id
-                  ? "border-blue-500 text-white"
-                  : "border-transparent text-blue-200/60 hover:text-white hover:border-white/20"
+                  ? "border-blue-500 text-neon-ink"
+                  : "border-transparent text-neon-muted-foreground hover:text-neon-ink hover:border-neon-border"
               }`}
             >
               {tab.label}
@@ -338,42 +338,42 @@ export default function AdminVenuesPage() {
               <div className="overflow-auto max-h-[28rem]">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 bg-slate-900/95 sticky top-0 z-10">
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Venue Name</th>
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Location</th>
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Capacity</th>
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Type</th>
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Attributes</th>
-                    <th className="text-right p-4 text-blue-200/60 font-medium">Actions</th>
+                  <tr className="border-b border-neon-border bg-neon-background/95 sticky top-0 z-10">
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Venue Name</th>
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Location</th>
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Capacity</th>
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Type</th>
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Attributes</th>
+                    <th className="text-right p-4 text-neon-muted-foreground font-medium">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {venues.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="p-6 text-center text-blue-200/50 text-sm italic">
+                      <td colSpan={6} className="p-6 text-center text-neon-muted-foreground text-sm italic">
                         No venues registered yet.
                       </td>
                     </tr>
                   ) : (
                     venues.map((v) => (
-                      <tr key={v.id} className="border-b border-white/5 hover:bg-white/5 transition">
-                        <td className="p-4 text-white font-medium">{v.name}</td>
-                        <td className="p-4 text-blue-200/60">📍 {v.location}</td>
-                        <td className="p-4 text-blue-200/60">👥 {v.capacity} seats</td>
+                      <tr key={v.id} className="border-b border-white/5 hover:bg-neon-muted/30 transition">
+                        <td className="p-4 text-neon-ink font-medium">{v.name}</td>
+                        <td className="p-4 text-neon-muted-foreground">📍 {v.location}</td>
+                        <td className="p-4 text-neon-muted-foreground">👥 {v.capacity} seats</td>
                         <td className="p-4">
-                          <span className="px-2.5 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/30">
+                          <span className="px-2.5 py-1 text-xs bg-blue-500/20 text-neon-primary rounded-full border border-blue-500/30">
                             {v.type}
                           </span>
                         </td>
                         <td className="p-4">
                           {(v.attributes || []).length === 0 ? (
-                            <span className="text-blue-200/40 text-xs italic">—</span>
+                            <span className="text-neon-muted-foreground/60 text-xs italic">—</span>
                           ) : (
                             <div className="flex flex-wrap gap-1 max-w-[220px]">
                               {v.attributes.map((attr) => (
                                 <span
                                   key={attr}
-                                  className="px-2 py-0.5 text-[11px] bg-emerald-500/15 text-emerald-300 rounded-full border border-emerald-500/25"
+                                  className="px-2 py-0.5 text-[11px] bg-emerald-500/15 text-emerald-700 rounded-full border border-emerald-500/25"
                                 >
                                   {attr}
                                 </span>
@@ -402,7 +402,7 @@ export default function AdminVenuesPage() {
         {/* ---------------- Approval chains tab ---------------- */}
         <section className={`space-y-4 ${activeTab === "chains" ? "" : "hidden"}`}>
           <div className="flex items-center justify-between">
-            <p className="text-blue-200/60 text-sm">
+            <p className="text-neon-muted-foreground text-sm">
               Max {MAX_APPROVAL_TIERS} tiers, or 0 tiers for no approval required.
             </p>
             <Button onClick={openCreateChain}>+ Add Chain</Button>
@@ -415,28 +415,28 @@ export default function AdminVenuesPage() {
               <div className="overflow-auto max-h-[28rem]">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 bg-slate-900/95 sticky top-0 z-10">
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Venue Type</th>
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Version</th>
-                    <th className="text-left p-4 text-blue-200/60 font-medium">Tiers</th>
-                    <th className="text-right p-4 text-blue-200/60 font-medium">Actions</th>
+                  <tr className="border-b border-neon-border bg-neon-background/95 sticky top-0 z-10">
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Venue Type</th>
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Version</th>
+                    <th className="text-left p-4 text-neon-muted-foreground font-medium">Tiers</th>
+                    <th className="text-right p-4 text-neon-muted-foreground font-medium">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {chains.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="p-6 text-center text-blue-200/50 text-sm italic">
+                      <td colSpan={4} className="p-6 text-center text-neon-muted-foreground text-sm italic">
                         No approval chains configured yet.
                       </td>
                     </tr>
                   ) : (
                     chains.map((c) => (
-                      <tr key={c.id} className="border-b border-white/5 hover:bg-white/5 transition">
-                        <td className="p-4 text-white font-medium">{c.venueType}</td>
-                        <td className="p-4 text-blue-200/60 font-mono">v{c.version}</td>
-                        <td className="p-4 text-blue-200/60">
+                      <tr key={c.id} className="border-b border-white/5 hover:bg-neon-muted/30 transition">
+                        <td className="p-4 text-neon-ink font-medium">{c.venueType}</td>
+                        <td className="p-4 text-neon-muted-foreground font-mono">v{c.version}</td>
+                        <td className="p-4 text-neon-muted-foreground">
                           {(c.steps || []).length === 0 ? (
-                            <span className="text-emerald-300/80 italic">No approval required (auto-approve)</span>
+                            <span className="text-emerald-700 italic">No approval required (auto-approve)</span>
                           ) : (
                             <>
                               {c.steps
@@ -458,7 +458,7 @@ export default function AdminVenuesPage() {
                                 })
                                 .join(", ")}
                               {c.minAdvanceNoticeHours != null && (
-                                <span className="text-amber-300/70">
+                                <span className="text-amber-700/90">
                                   {" "}
                                   · {c.minAdvanceNoticeHours}h notice required
                                 </span>
@@ -489,13 +489,13 @@ export default function AdminVenuesPage() {
         >
           <form onSubmit={handleSubmit} className="space-y-4">
             {formError && (
-              <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200 text-sm">
+              <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-800 text-sm">
                 {formError}
               </div>
             )}
 
             <div>
-              <label htmlFor="venue-name" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="venue-name" className="block text-sm text-neon-ink mb-1">
                 Name <span className="text-red-400">*</span>
               </label>
               <input
@@ -504,13 +504,13 @@ export default function AdminVenuesPage() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="venue-type" className="block text-sm text-blue-100 mb-1">
+                <label htmlFor="venue-type" className="block text-sm text-neon-ink mb-1">
                   Type <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -520,11 +520,11 @@ export default function AdminVenuesPage() {
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
                   placeholder="e.g. classroom"
                   required
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
               <div>
-                <label htmlFor="venue-capacity" className="block text-sm text-blue-100 mb-1">
+                <label htmlFor="venue-capacity" className="block text-sm text-neon-ink mb-1">
                   Capacity <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -534,13 +534,13 @@ export default function AdminVenuesPage() {
                   value={form.capacity}
                   onChange={(e) => setForm({ ...form, capacity: e.target.value })}
                   required
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="venue-location" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="venue-location" className="block text-sm text-neon-ink mb-1">
                 Location <span className="text-red-400">*</span>
               </label>
               <input
@@ -549,12 +549,12 @@ export default function AdminVenuesPage() {
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
                 required
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
             </div>
 
             <div>
-              <label htmlFor="venue-attributes" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="venue-attributes" className="block text-sm text-neon-ink mb-1">
                 Attributes
               </label>
               <input
@@ -563,12 +563,12 @@ export default function AdminVenuesPage() {
                 value={form.attributes}
                 onChange={(e) => setForm({ ...form, attributes: e.target.value })}
                 placeholder="comma-separated, e.g. projector, whiteboard"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
             </div>
 
             <div>
-              <label htmlFor="venue-chain" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="venue-chain" className="block text-sm text-neon-ink mb-1">
                 Approval Chain <span className="text-red-400">*</span>
               </label>
               <select
@@ -576,7 +576,7 @@ export default function AdminVenuesPage() {
                 value={form.approvalChainId}
                 onChange={(e) => setForm({ ...form, approvalChainId: e.target.value })}
                 required
-                className="w-full px-3 py-2 bg-slate-800 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-slate-800 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               >
                 <option value="" disabled>
                   Select a chain…
@@ -590,7 +590,7 @@ export default function AdminVenuesPage() {
                 ))}
               </select>
               {chains.length === 0 && (
-                <p className="text-xs text-amber-300/80 mt-1">
+                <p className="text-xs text-amber-700/90 mt-1">
                   No approval chains found — create one on the Approval Chains tab before a venue can
                   be created.
                 </p>
@@ -616,13 +616,13 @@ export default function AdminVenuesPage() {
         >
           <form onSubmit={handleChainSubmit} className="space-y-4">
             {chainFormError && (
-              <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200 text-sm">
+              <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-800 text-sm">
                 {chainFormError}
               </div>
             )}
 
             <div>
-              <label htmlFor="chain-venue-type" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="chain-venue-type" className="block text-sm text-neon-ink mb-1">
                 Venue Type <span className="text-red-400">*</span>
               </label>
               <input
@@ -633,15 +633,15 @@ export default function AdminVenuesPage() {
                 placeholder="e.g. auditorium"
                 required
                 disabled={chainEditing !== "new"}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50"
+                className="w-full px-3 py-2 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50"
               />
               {chainEditing !== "new" && (
-                <p className="text-xs text-blue-300/50 mt-1">Venue type can&apos;t be changed after creation.</p>
+                <p className="text-xs text-neon-muted-foreground mt-1">Venue type can&apos;t be changed after creation.</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="chain-min-advance-notice" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="chain-min-advance-notice" className="block text-sm text-neon-ink mb-1">
                 Minimum advance notice (hours)
               </label>
               <input
@@ -651,17 +651,17 @@ export default function AdminVenuesPage() {
                 value={chainForm.minAdvanceNoticeHours}
                 onChange={(e) => setChainForm({ ...chainForm, minAdvanceNoticeHours: e.target.value })}
                 placeholder="No minimum"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
-              <p className="text-xs text-blue-300/50 mt-1">
-                How far ahead a booking must be submitted, so there's time to approve it before the
+              <p className="text-xs text-neon-muted-foreground mt-1">
+                How far ahead a booking must be submitted, so there&apos;s time to approve it before the
                 event. Leave blank for no minimum.
               </p>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm text-blue-100">
+                <label className="block text-sm text-neon-ink">
                   Approval Tiers ({chainForm.steps.length}/{MAX_APPROVAL_TIERS}){" "}
                   <span className="text-red-400">*</span>
                 </label>
@@ -678,7 +678,7 @@ export default function AdminVenuesPage() {
 
               <div className="space-y-2">
                 {chainForm.steps.length === 0 ? (
-                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-200 text-sm">
+                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-800 text-sm">
                     No approval tiers — bookings for this venue type will be{" "}
                     <strong>auto-approved instantly</strong>, no sign-off required.
                   </div>
@@ -688,11 +688,11 @@ export default function AdminVenuesPage() {
                     return (
                       <div
                         key={i}
-                        className="flex flex-col gap-2 bg-white/5 border border-white/10 rounded-lg p-2.5"
+                        className="flex flex-col gap-2 bg-neon-muted/30 border border-neon-border rounded-lg p-2.5"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono text-blue-300/70 w-16 shrink-0">Tier {step.tier}</span>
-                          <span className="text-xs text-blue-200/60 shrink-0">Approver ·</span>
+                          <span className="text-xs font-mono text-neon-primary/70 w-16 shrink-0">Tier {step.tier}</span>
+                          <span className="text-xs text-neon-muted-foreground shrink-0">Approver ·</span>
                           <input
                             type="number"
                             min="1"
@@ -700,42 +700,42 @@ export default function AdminVenuesPage() {
                             onChange={(e) => updateTierHours(i, e.target.value)}
                             placeholder="Escalation window (hrs)"
                             required
-                            className="flex-1 px-2 py-1.5 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                            className="flex-1 px-2 py-1.5 bg-neon-muted/50 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                           />
-                          <span className="text-xs text-blue-200/40 shrink-0">hrs</span>
+                          <span className="text-xs text-neon-muted-foreground/60 shrink-0">hrs</span>
                           <button
                             type="button"
                             onClick={() => removeTier(i)}
-                            className="text-red-300/70 hover:text-red-300 px-1"
+                            className="text-red-600/80 hover:text-red-700 px-1"
                             aria-label={`Remove tier ${step.tier}`}
                           >
                             ✕
                           </button>
                         </div>
                         <div className="pl-[4.5rem]">
-                          <p className="text-xs text-blue-200/60 mb-1">
+                          <p className="text-xs text-neon-muted-foreground mb-1">
                             Approvers for Tier {step.tier}
                             {(step.assignedApproverIds || []).length === 0 && (
-                              <span className="text-blue-300/40"> — none checked = any approver at this tier</span>
+                              <span className="text-neon-muted-foreground"> — none checked = any approver at this tier</span>
                             )}
                           </p>
                           {tierApprovers.length === 0 ? (
-                            <p className="text-[11px] text-amber-300/70">
+                            <p className="text-[11px] text-amber-700/90">
                               No users are set as Tier {step.tier} approvers yet — assign one from User
                               Management first, or leave this on &ldquo;Any approver&rdquo;.
                             </p>
                           ) : (
-                            <div className="max-h-32 overflow-y-auto space-y-1 bg-slate-800/60 border border-white/10 rounded-lg p-2">
+                            <div className="max-h-32 overflow-y-auto space-y-1 bg-slate-800/60 border border-neon-border rounded-lg p-2">
                               {tierApprovers.map((a) => (
                                 <label
                                   key={a.id}
-                                  className="flex items-center gap-2 text-xs text-blue-200/80 cursor-pointer"
+                                  className="flex items-center gap-2 text-xs text-neon-muted-foreground cursor-pointer"
                                 >
                                   <input
                                     type="checkbox"
                                     checked={(step.assignedApproverIds || []).includes(a.id)}
                                     onChange={() => toggleTierApprover(i, a.id)}
-                                    className="rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
+                                    className="rounded border-neon-border bg-neon-muted/50 text-blue-500 focus:ring-blue-500/50"
                                   />
                                   {a.name} ({a.email})
                                 </label>
@@ -743,12 +743,12 @@ export default function AdminVenuesPage() {
                             </div>
                           )}
                         </div>
-                        <label className="flex items-center gap-2 pl-[4.5rem] text-xs text-blue-200/70 cursor-pointer">
+                        <label className="flex items-center gap-2 pl-[4.5rem] text-xs text-neon-muted-foreground cursor-pointer">
                           <input
                             type="checkbox"
                             checked={!!step.requireDocumentProof}
                             onChange={() => toggleTierDocumentProof(i)}
-                            className="rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
+                            className="rounded border-neon-border bg-neon-muted/50 text-blue-500 focus:ring-blue-500/50"
                           />
                           Require a proof document before this tier can approve
                         </label>
@@ -757,7 +757,7 @@ export default function AdminVenuesPage() {
                   })
                 )}
               </div>
-              <p className="text-xs text-blue-300/50 mt-1">
+              <p className="text-xs text-neon-muted-foreground mt-1">
                 Every tier is an APPROVER step; set how many hours before it escalates. Optionally pin a
                 tier to one specific approver so only they see it — otherwise any approver at that tier
                 can act on it. Remove every tier to make this venue type require no approval at all.

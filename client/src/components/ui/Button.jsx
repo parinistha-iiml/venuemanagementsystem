@@ -20,13 +20,13 @@ export function Button({
     secondary:
       "bg-neon-secondary hover:brightness-110 text-neon-secondary-foreground shadow-lg shadow-neon-secondary/20 hover:shadow-neon-secondary/30 focus:ring-neon-secondary",
     outline:
-      "bg-transparent hover:bg-white/5 text-white border border-white/20 hover:border-neon-primary/50 focus:ring-neon-primary",
+      "bg-transparent hover:bg-neon-muted/50 text-neon-ink border border-neon-border hover:border-neon-primary/50 focus:ring-neon-primary",
     success:
       "bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg hover:shadow-emerald-500/25 focus:ring-emerald-500",
     danger:
       "bg-neon-destructive hover:brightness-110 text-white shadow-lg hover:shadow-neon-destructive/25 focus:ring-neon-destructive",
     ghost:
-      "bg-transparent hover:bg-white/5 text-neon-primary hover:text-white focus:ring-white/20",
+      "bg-transparent hover:bg-neon-muted/50 text-neon-primary hover:text-neon-ink focus:ring-neon-border",
   };
 
   const sizes = {

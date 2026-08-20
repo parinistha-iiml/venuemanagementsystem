@@ -12,7 +12,7 @@ export function Spinner({ size = "md", label, className = "" }) {
       <div
         className={`${sizes[size] || sizes.md} border-neon-primary border-t-transparent rounded-full animate-spin`}
       />
-      {label && <p className="text-zinc-400 text-sm mt-3">{label}</p>}
+      {label && <p className="text-neon-muted-foreground text-sm mt-3">{label}</p>}
     </div>
   );
 }

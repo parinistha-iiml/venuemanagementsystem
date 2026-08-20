@@ -13,11 +13,11 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = "max-w-lg" 
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4 border-b border-neon-border pb-3 shrink-0">
-          <h2 className="text-xl font-bold text-white">{title}</h2>
+          <h2 className="text-xl font-bold text-neon-ink">{title}</h2>
           {onClose && (
             <button
               onClick={onClose}
-              className="text-neon-primary hover:text-white p-1 rounded-full hover:bg-white/10 transition"
+              className="text-neon-primary hover:text-neon-ink p-1 rounded-full hover:bg-neon-muted/50 transition"
               aria-label="Close modal"
             >
               ✕
