@@ -67,23 +67,23 @@ export default function AdminUsersPage() {
             <div className="overflow-auto max-h-[28rem]">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10 bg-slate-900/95 sticky top-0 z-10">
-                  <th className="text-left p-4 text-blue-200/60 font-medium">Name</th>
-                  <th className="text-left p-4 text-blue-200/60 font-medium">Email</th>
-                  <th className="text-left p-4 text-blue-200/60 font-medium">Role</th>
-                  <th className="text-left p-4 text-blue-200/60 font-medium">Tier</th>
-                  <th className="text-right p-4 text-blue-200/60 font-medium">Actions</th>
+                <tr className="border-b border-neon-border bg-neon-card sticky top-0 z-10">
+                  <th className="text-left p-4 text-neon-muted-foreground font-medium">Name</th>
+                  <th className="text-left p-4 text-neon-muted-foreground font-medium">Email</th>
+                  <th className="text-left p-4 text-neon-muted-foreground font-medium">Role</th>
+                  <th className="text-left p-4 text-neon-muted-foreground font-medium">Tier</th>
+                  <th className="text-right p-4 text-neon-muted-foreground font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((u) => (
-                  <tr key={u.id} className="border-b border-white/5 hover:bg-white/5 transition">
+                  <tr key={u.id} className="border-b border-neon-border hover:bg-neon-muted transition">
                     <td className="p-4 text-neon-ink font-medium">{u.name}</td>
-                    <td className="p-4 text-blue-200/60">{u.email}</td>
+                    <td className="p-4 text-neon-muted-foreground">{u.email}</td>
                     <td className="p-4">
                       <Badge status={u.role} />
                     </td>
-                    <td className="p-4 text-blue-200/60 font-mono">{u.approverTier ?? "—"}</td>
+                    <td className="p-4 text-neon-muted-foreground font-mono">{u.approverTier ?? "—"}</td>
                     <td className="p-4 text-right">
                       <Button
                         variant="outline"
@@ -112,12 +112,12 @@ export default function AdminUsersPage() {
           {editing && (
             <form onSubmit={handleElevate} id="elevate-form" className="space-y-4">
               <div>
-                <label htmlFor="role-select" className="block text-sm text-blue-100 mb-1">Role</label>
+                <label htmlFor="role-select" className="block text-sm text-neon-muted-foreground mb-1">Role</label>
                 <select
                   id="role-select"
                   value={roleForm.role}
                   onChange={(e) => setRoleForm({ ...roleForm, role: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-800 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 >
                   <option value="BOOKER">Booker</option>
                   <option value="APPROVER">Approver</option>
@@ -127,7 +127,7 @@ export default function AdminUsersPage() {
 
               {roleForm.role === "APPROVER" && (
                 <div>
-                  <label htmlFor="tier-input" className="block text-sm text-blue-100 mb-1">
+                  <label htmlFor="tier-input" className="block text-sm text-neon-muted-foreground mb-1">
                     Approver Tier <span className="text-red-400">*</span>
                   </label>
                   <input
@@ -137,7 +137,7 @@ export default function AdminUsersPage() {
                     value={roleForm.approverTier}
                     onChange={(e) => setRoleForm({ ...roleForm, approverTier: e.target.value })}
                     required
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
                 </div>
               )}

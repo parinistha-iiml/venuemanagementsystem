@@ -68,43 +68,43 @@ export default function SearchPage() {
   return (
     <Layout>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-white">Search Venues</h1>
+        <h1 className="text-2xl font-bold text-neon-ink">Search Venues</h1>
 
         {/* Filter form */}
         <Card hover={false}>
           <form onSubmit={handleSearch} id="search-form">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label htmlFor="filter-type" className="block text-sm text-blue-200/60 mb-1">Type</label>
+                <label htmlFor="filter-type" className="block text-sm text-neon-muted-foreground mb-1">Type</label>
                 <input
                   id="filter-type"
                   type="text"
                   value={filters.type}
                   onChange={(e) => setFilters({ ...filters, type: e.target.value })}
                   placeholder="e.g. Class (matches Classroom)"
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink placeholder-neon-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
               <div>
-                <label htmlFor="filter-capacity" className="block text-sm text-blue-200/60 mb-1">Min Capacity</label>
+                <label htmlFor="filter-capacity" className="block text-sm text-neon-muted-foreground mb-1">Min Capacity</label>
                 <input
                   id="filter-capacity"
                   type="number"
                   value={filters.minCapacity}
                   onChange={(e) => setFilters({ ...filters, minCapacity: e.target.value })}
                   placeholder="e.g. 50"
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink placeholder-neon-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
               <div>
-                <label htmlFor="filter-attributes" className="block text-sm text-blue-200/60 mb-1">Attributes</label>
+                <label htmlFor="filter-attributes" className="block text-sm text-neon-muted-foreground mb-1">Attributes</label>
                 <input
                   id="filter-attributes"
                   type="text"
                   value={filters.attributes}
                   onChange={(e) => setFilters({ ...filters, attributes: e.target.value })}
                   placeholder="projector, audio"
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink placeholder-neon-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
               <div className="flex items-end">
@@ -124,8 +124,8 @@ export default function SearchPage() {
 
         {!loading && venues.length === 0 && !error && (
           <Card className="text-center py-16">
-            <p className="text-blue-200/60 text-lg">No venues match your filters</p>
-            <p className="text-blue-300/40 text-sm mt-2">Try adjusting your search criteria</p>
+            <p className="text-neon-muted-foreground text-lg">No venues match your filters</p>
+            <p className="text-neon-muted-foreground text-sm mt-2">Try adjusting your search criteria</p>
           </Card>
         )}
 
@@ -134,14 +134,14 @@ export default function SearchPage() {
             {venues.map((venue) => (
               <Card key={venue.id} className="flex flex-col justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-2">{venue.name}</h3>
-                  <p className="text-blue-200/60 text-sm mb-1">📍 {venue.location}</p>
-                  <p className="text-blue-200/60 text-sm mb-1">👥 Capacity: {venue.capacity}</p>
-                  <p className="text-blue-200/60 text-sm mb-3">🏷 {venue.type}</p>
+                  <h3 className="text-lg font-semibold text-neon-ink mb-2">{venue.name}</h3>
+                  <p className="text-neon-muted-foreground text-sm mb-1">📍 {venue.location}</p>
+                  <p className="text-neon-muted-foreground text-sm mb-1">👥 Capacity: {venue.capacity}</p>
+                  <p className="text-neon-muted-foreground text-sm mb-3">🏷 {venue.type}</p>
                   {venue.attributes?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mb-4">
                       {venue.attributes.map((attr) => (
-                        <span key={attr} className="px-2 py-0.5 text-xs bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/30">
+                        <span key={attr} className="px-2 py-0.5 text-xs bg-blue-500/20 text-neon-muted-foreground rounded-full border border-blue-500/30">
                           {attr}
                         </span>
                       ))}

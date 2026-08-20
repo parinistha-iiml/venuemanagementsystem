@@ -97,15 +97,15 @@ export default function ProofDocumentUpload({ value, onUploaded, onRemove, requi
 
   if (value) {
     return (
-      <div className="flex items-center justify-between gap-3 p-3 bg-white/5 border border-white/10 rounded-lg">
+      <div className="flex items-center justify-between gap-3 p-3 bg-neon-muted border border-neon-border rounded-lg">
         <div className="min-w-0">
           {/* No link here on purpose: the store is private, so this URL
               isn't directly fetchable by the browser, and this widget runs
               before a booking exists (no bookingId yet) to route through
               the authenticated download endpoint. Once attached to a real
               booking, it's viewable via ApprovalsPage's download link. */}
-          <p className="text-sm text-blue-200 truncate">📄 {value.fileName}</p>
-          <p className="text-xs text-blue-300/50 mt-0.5">{formatBytes(value.sizeBytes)}</p>
+          <p className="text-sm text-neon-muted-foreground truncate">📄 {value.fileName}</p>
+          <p className="text-xs text-neon-muted-foreground mt-0.5">{formatBytes(value.sizeBytes)}</p>
         </div>
         {onRemove && (
           <Button type="button" variant="secondary" size="sm" onClick={onRemove}>
@@ -118,9 +118,9 @@ export default function ProofDocumentUpload({ value, onUploaded, onRemove, requi
 
   return (
     <div>
-      <label htmlFor="proof-document-input" className="block text-sm text-blue-100 mb-1">
+      <label htmlFor="proof-document-input" className="block text-sm text-neon-muted-foreground mb-1">
         Proof document {required && <span className="text-red-400">*</span>}
-        <span className="text-blue-300/40 font-normal"> — PDF, JPEG, or PNG, up to 50 MB</span>
+        <span className="text-neon-muted-foreground font-normal"> — PDF, JPEG, or PNG, up to 50 MB</span>
       </label>
       <input
         id="proof-document-input"
@@ -129,10 +129,10 @@ export default function ProofDocumentUpload({ value, onUploaded, onRemove, requi
         accept={ALLOWED_EXTENSIONS}
         onChange={handleFileChange}
         disabled={uploading}
-        className="w-full text-sm text-blue-200/70 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-white/10 file:text-white file:text-sm hover:file:bg-white/20 file:cursor-pointer disabled:opacity-50"
+        className="w-full text-sm text-neon-muted-foreground file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-neon-muted file:text-neon-ink file:text-sm hover:file:bg-neon-secondary file:cursor-pointer disabled:opacity-50"
       />
       {uploading && (
-        <p className="text-xs text-blue-300/60 mt-1">Uploading… {progress}%</p>
+        <p className="text-xs text-neon-muted-foreground mt-1">Uploading… {progress}%</p>
       )}
       {error && <p className="text-xs text-red-300 mt-1">{error}</p>}
     </div>

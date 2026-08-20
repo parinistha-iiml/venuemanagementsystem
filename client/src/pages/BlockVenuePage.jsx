@@ -310,7 +310,7 @@ export default function BlockVenuePage() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl font-bold text-neon-ink">Block Venue</h1>
-            <p className="text-blue-200/60 mt-1">
+            <p className="text-neon-muted-foreground mt-1">
               Reserve off-limits periods — class, cleaning, maintenance — on venues where you&rsquo;re the final approver
               {user?.role === "ADMIN" ? " (as Admin, this applies to any venue)" : ""}.
             </p>
@@ -343,7 +343,7 @@ export default function BlockVenuePage() {
 
         {!loadingVenues && venues.length === 0 && (
           <Card className="text-center py-16">
-            <p className="text-blue-200/60 text-lg">
+            <p className="text-neon-muted-foreground text-lg">
               You&rsquo;re not the last-tier approver for any venue&rsquo;s chain, so there&rsquo;s nothing here for you to block.
             </p>
           </Card>
@@ -352,17 +352,17 @@ export default function BlockVenuePage() {
         {!loadingVenues && venues.length > 0 && (
           <>
             <Card>
-              <label htmlFor="venue-select" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="venue-select" className="block text-sm text-neon-muted-foreground mb-1">
                 Venue
               </label>
               <select
                 id="venue-select"
                 value={selectedVenueId}
                 onChange={(e) => setSelectedVenueId(e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               >
                 {venues.map((v) => (
-                  <option key={v.id} value={v.id} className="bg-slate-800">
+                  <option key={v.id} value={v.id} className="bg-white">
                     {v.name} — {v.location}
                   </option>
                 ))}
@@ -373,7 +373,7 @@ export default function BlockVenuePage() {
 
             {!loadingBlocks && blocks.length === 0 && (
               <Card className="text-center py-12">
-                <p className="text-blue-200/60">No blocks on {selectedVenue?.name} yet.</p>
+                <p className="text-neon-muted-foreground">No blocks on {selectedVenue?.name} yet.</p>
               </Card>
             )}
 
@@ -384,14 +384,14 @@ export default function BlockVenuePage() {
                     <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                       <div className="flex-1">
                         <p className="text-neon-ink font-medium">{b.reason}</p>
-                        <p className="text-blue-200/60 text-sm mt-1">
+                        <p className="text-neon-muted-foreground text-sm mt-1">
                           📅 {fmt(b.startAt)} – {fmt(b.endAt)}
                           {b.recurring && (
-                            <span className="ml-2 text-blue-300/50 text-xs">(recurring)</span>
+                            <span className="ml-2 text-neon-muted-foreground text-xs">(recurring)</span>
                           )}
                         </p>
                         {b.createdBy?.name && (
-                          <p className="text-blue-300/40 text-xs mt-1">Blocked by {b.createdBy.name}</p>
+                          <p className="text-neon-muted-foreground text-xs mt-1">Blocked by {b.createdBy.name}</p>
                         )}
                       </div>
                       <Button
@@ -427,7 +427,7 @@ export default function BlockVenuePage() {
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="block-start" className="block text-sm text-blue-100 mb-1">
+                <label htmlFor="block-start" className="block text-sm text-neon-muted-foreground mb-1">
                   Start
                 </label>
                 <input
@@ -436,12 +436,12 @@ export default function BlockVenuePage() {
                   value={form.startAt}
                   onChange={(e) => setForm({ ...form, startAt: e.target.value })}
                   min={nowDateTimeLocalStr()}
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   required
                 />
               </div>
               <div>
-                <label htmlFor="block-end" className="block text-sm text-blue-100 mb-1">
+                <label htmlFor="block-end" className="block text-sm text-neon-muted-foreground mb-1">
                   End
                 </label>
                 <input
@@ -450,13 +450,13 @@ export default function BlockVenuePage() {
                   value={form.endAt}
                   onChange={(e) => setForm({ ...form, endAt: e.target.value })}
                   min={form.startAt || nowDateTimeLocalStr()}
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   required
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="block-reason" className="block text-sm text-blue-100 mb-1">
+              <label htmlFor="block-reason" className="block text-sm text-neon-muted-foreground mb-1">
                 Reason
               </label>
               <input
@@ -465,11 +465,11 @@ export default function BlockVenuePage() {
                 value={form.reason}
                 onChange={(e) => setForm({ ...form, reason: e.target.value })}
                 placeholder="e.g. Weekly class, Deep cleaning"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink placeholder-neon-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 required
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-blue-100">
+            <label className="flex items-center gap-2 text-sm text-neon-muted-foreground">
               <input
                 type="checkbox"
                 checked={form.recurring}
@@ -484,15 +484,15 @@ export default function BlockVenuePage() {
                     recurUntil: e.target.checked ? form.recurUntil : "",
                   })
                 }
-                className="rounded border-white/20 bg-white/10"
+                className="rounded border-neon-border bg-neon-muted"
               />
               Recurring block
             </label>
 
             {form.recurring && (
-              <div className="pl-1 space-y-3 border-l-2 border-white/10 ml-1">
+              <div className="pl-1 space-y-3 border-l-2 border-neon-border ml-1">
                 <div>
-                  <p className="text-sm text-blue-100 mb-2">Repeat on</p>
+                  <p className="text-sm text-neon-muted-foreground mb-2">Repeat on</p>
                   <div className="flex gap-1.5">
                     {WEEKDAY_LABELS.map((wd) => {
                       const checked = form.recurDays.includes(wd.value);
@@ -514,7 +514,7 @@ export default function BlockVenuePage() {
                           className={`w-8 h-8 rounded-full text-xs font-medium transition ${
                             checked
                               ? "bg-neon-primary text-neon-primary-foreground"
-                              : "bg-white/10 text-blue-200/70 hover:bg-white/20"
+                              : "bg-neon-muted text-neon-muted-foreground hover:bg-neon-secondary"
                           }`}
                         >
                           {wd.short}
@@ -524,7 +524,7 @@ export default function BlockVenuePage() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="block-recur-until" className="block text-sm text-blue-100 mb-1">
+                  <label htmlFor="block-recur-until" className="block text-sm text-neon-muted-foreground mb-1">
                     Repeat until
                   </label>
                   <input
@@ -533,11 +533,11 @@ export default function BlockVenuePage() {
                     value={form.recurUntil}
                     onChange={(e) => setForm({ ...form, recurUntil: e.target.value })}
                     min={form.startAt ? form.startAt.slice(0, 10) : nowDateTimeLocalStr().slice(0, 10)}
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     required={form.recurring}
                   />
                 </div>
-                <p className="text-blue-300/40 text-xs">
+                <p className="text-neon-muted-foreground text-xs">
                   Each occurrence uses the same {form.startAt && form.endAt
                     ? `${new Date(form.startAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}–${new Date(form.endAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}`
                     : "start/end"} time as above and creates one block per matching day.
@@ -552,14 +552,14 @@ export default function BlockVenuePage() {
               }
               const count = expandOccurrences(previewStart, previewEnd, form.recurDays, form.recurUntil).length;
               return (
-                <p className="text-blue-300/60 text-xs">
+                <p className="text-neon-muted-foreground text-xs">
                   This will create {count} block{count === 1 ? "" : "s"}.
                 </p>
               );
             })()}
 
             {loadingAffectedCount && (
-              <p className="text-blue-300/40 text-xs">Checking for affected bookings…</p>
+              <p className="text-neon-muted-foreground text-xs">Checking for affected bookings…</p>
             )}
 
             {!loadingAffectedCount && affectedCount != null && affectedCount > 0 && (

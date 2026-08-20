@@ -183,7 +183,7 @@ export default function BookingModal({
     <Modal isOpen={!!venue} onClose={onClose} title={`Book ${venue?.name || ""}`}>
       {venue && (
         <div>
-          <p className="text-blue-200/60 text-sm mb-6">
+          <p className="text-neon-muted-foreground text-sm mb-6">
             {venue.location} &middot; Capacity: {venue.capacity}
           </p>
 
@@ -195,7 +195,7 @@ export default function BookingModal({
 
           <form onSubmit={handleBooking} id="booking-form" className="space-y-4">
             <div>
-              <label htmlFor="booking-purpose" className="block text-sm text-blue-100 mb-1">Purpose</label>
+              <label htmlFor="booking-purpose" className="block text-sm text-neon-muted-foreground mb-1">Purpose</label>
               <input
                 id="booking-purpose"
                 type="text"
@@ -203,11 +203,11 @@ export default function BookingModal({
                 onChange={(e) => setBookingForm({ ...bookingForm, purpose: e.target.value })}
                 placeholder="Event purpose"
                 required
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink placeholder-neon-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
             </div>
             <div>
-              <label htmlFor="booking-date" className="block text-sm text-blue-100 mb-1">Date</label>
+              <label htmlFor="booking-date" className="block text-sm text-neon-muted-foreground mb-1">Date</label>
               <input
                 id="booking-date"
                 type="date"
@@ -215,10 +215,10 @@ export default function BookingModal({
                 onChange={(e) => setBookingForm({ ...bookingForm, date: e.target.value })}
                 min={todayStr}
                 required
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               />
               {checkingAvailability && (
-                <p className="text-xs text-blue-300/50 mt-1">Checking availability…</p>
+                <p className="text-xs text-neon-muted-foreground mt-1">Checking availability…</p>
               )}
               {!checkingAvailability && busySlots.length > 0 && (
                 <p className="text-xs text-amber-300/70 mt-1">
@@ -228,25 +228,25 @@ export default function BookingModal({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="booking-start" className="block text-sm text-blue-100 mb-1">Start Time</label>
+                <label htmlFor="booking-start" className="block text-sm text-neon-muted-foreground mb-1">Start Time</label>
                 <input
                   id="booking-start"
                   type="time"
                   value={bookingForm.startTime}
                   onChange={(e) => setBookingForm({ ...bookingForm, startTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
               <div>
-                <label htmlFor="booking-end" className="block text-sm text-blue-100 mb-1">End Time</label>
+                <label htmlFor="booking-end" className="block text-sm text-neon-muted-foreground mb-1">End Time</label>
                 <input
                   id="booking-end"
                   type="time"
                   value={bookingForm.endTime}
                   onChange={(e) => setBookingForm({ ...bookingForm, endTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
             </div>

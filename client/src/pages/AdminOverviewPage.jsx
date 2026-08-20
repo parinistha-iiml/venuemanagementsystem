@@ -59,8 +59,8 @@ export default function AdminOverviewPage() {
     <Layout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">Admin Hub</h1>
-          <p className="text-blue-200/60 mt-1">
+          <h1 className="text-2xl font-bold text-neon-ink">Admin Hub</h1>
+          <p className="text-neon-muted-foreground mt-1">
             System overview, utilization metrics, audit trail, and user management
           </p>
         </div>
@@ -78,37 +78,37 @@ export default function AdminOverviewPage() {
             {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
+                <p className="text-neon-muted-foreground text-xs font-medium uppercase tracking-wider">
                   Total Venues
                 </p>
-                <h3 className="text-3xl font-bold text-white mt-1">{venues.length}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">Active campus spaces</p>
+                <h3 className="text-3xl font-bold text-neon-ink mt-1">{venues.length}</h3>
+                <p className="text-neon-muted-foreground text-xs mt-2">Active campus spaces</p>
               </Card>
 
               <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
+                <p className="text-neon-muted-foreground text-xs font-medium uppercase tracking-wider">
                   Registered Users
                 </p>
-                <h3 className="text-3xl font-bold text-white mt-1">{users.length}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">
+                <h3 className="text-3xl font-bold text-neon-ink mt-1">{users.length}</h3>
+                <p className="text-neon-muted-foreground text-xs mt-2">
                   {bookerCount} Bookers &middot; {approverCount} Approvers
                 </p>
               </Card>
 
               <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
+                <p className="text-neon-muted-foreground text-xs font-medium uppercase tracking-wider">
                   Approver Tiers
                 </p>
                 <h3 className="text-3xl font-bold text-amber-400 mt-1">{approverCount}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">Tier 1 & Tier 2 active</p>
+                <p className="text-neon-muted-foreground text-xs mt-2">Tier 1 & Tier 2 active</p>
               </Card>
 
               <Card hover={false}>
-                <p className="text-blue-200/60 text-xs font-medium uppercase tracking-wider">
+                <p className="text-neon-muted-foreground text-xs font-medium uppercase tracking-wider">
                   Administrators
                 </p>
                 <h3 className="text-3xl font-bold text-purple-400 mt-1">{adminCount}</h3>
-                <p className="text-blue-300/40 text-xs mt-2">Full elevated control</p>
+                <p className="text-neon-muted-foreground text-xs mt-2">Full elevated control</p>
               </Card>
             </div>
 
@@ -121,10 +121,10 @@ export default function AdminOverviewPage() {
                       👥
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-blue-300 transition">
+                      <h3 className="text-lg font-bold text-neon-ink group-hover:text-neon-muted-foreground transition">
                         User & Role Management
                       </h3>
-                      <p className="text-blue-200/60 text-sm mt-1">
+                      <p className="text-neon-muted-foreground text-sm mt-1">
                         Elevate users to Approvers or Admins and configure tiers.
                       </p>
                     </div>
@@ -139,10 +139,10 @@ export default function AdminOverviewPage() {
                       🏢
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition">
+                      <h3 className="text-lg font-bold text-neon-ink group-hover:text-emerald-300 transition">
                         Customize Venues
                       </h3>
-                      <p className="text-blue-200/60 text-sm mt-1">
+                      <p className="text-neon-muted-foreground text-sm mt-1">
                         Add, edit, or remove venues, configure approval chains, and manage date blocks.
                       </p>
                     </div>
@@ -153,12 +153,12 @@ export default function AdminOverviewPage() {
 
             {/* Utilization Metrics */}
             <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white">Utilization Metrics</h2>
+              <h2 className="text-lg font-bold text-neon-ink">Utilization Metrics</h2>
               <Card hover={false}>
                 {metrics ? (
                   <UtilizationChart metrics={metrics} venueNameById={venueNameById} />
                 ) : (
-                  <p className="text-blue-200/50 text-sm italic">
+                  <p className="text-neon-muted-foreground text-sm italic">
                     Utilization metrics are unavailable right now.
                   </p>
                 )}
@@ -167,27 +167,27 @@ export default function AdminOverviewPage() {
 
             {/* System Audit Log Feed */}
             <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white">System Audit Log Feed</h2>
+              <h2 className="text-lg font-bold text-neon-ink">System Audit Log Feed</h2>
               <Card hover={false}>
                 {auditLogs.length === 0 ? (
-                  <p className="text-blue-200/50 text-sm italic">No system audit logs recorded yet.</p>
+                  <p className="text-neon-muted-foreground text-sm italic">No system audit logs recorded yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {auditLogs.map((log) => (
                       <div
                         key={log.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5 text-sm gap-2"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-neon-muted rounded-lg border border-neon-border text-sm gap-2"
                       >
                         <div>
-                          <span className="font-semibold text-blue-300">{log.action}</span>
-                          <span className="text-blue-200/60 ml-2">by {log.actor?.name || "System"}</span>
+                          <span className="font-semibold text-neon-muted-foreground">{log.action}</span>
+                          <span className="text-neon-muted-foreground ml-2">by {log.actor?.name || "System"}</span>
                           {log.metadata && (
-                            <p className="text-xs text-blue-300/60 mt-0.5 font-mono">
+                            <p className="text-xs text-neon-muted-foreground mt-0.5 font-mono">
                               {JSON.stringify(log.metadata)}
                             </p>
                           )}
                         </div>
-                        <span className="text-xs text-blue-300/40 whitespace-nowrap">
+                        <span className="text-xs text-neon-muted-foreground whitespace-nowrap">
                           {fmtTime(log.createdAt)}
                         </span>
                       </div>

@@ -204,7 +204,7 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-neon-ink">My Bookings</h1>
-            <p className="text-blue-200/60 mt-1">Welcome back, {user?.name}</p>
+            <p className="text-neon-muted-foreground mt-1">Welcome back, {user?.name}</p>
           </div>
           <Link to="/search" id="new-booking-btn">
             <Button variant="primary">+ New Booking</Button>
@@ -224,11 +224,11 @@ export default function DashboardPage() {
         {/* Empty */}
         {!loading && bookings.length === 0 && (
           <Card className="text-center py-16">
-            <svg className="w-16 h-16 text-blue-300/30 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-16 h-16 text-neon-muted-foreground mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <p className="text-blue-200/60 text-lg">No bookings yet</p>
-            <Link to="/search" className="inline-block mt-4 text-blue-400 hover:text-blue-300 transition">
+            <p className="text-neon-muted-foreground text-lg">No bookings yet</p>
+            <Link to="/search" className="inline-block mt-4 text-neon-primary hover:brightness-110 transition">
               Search for a venue →
             </Link>
           </Card>
@@ -252,19 +252,19 @@ export default function DashboardPage() {
                         </h3>
                         <Badge status={booking.status} />
                       </div>
-                      <p className="text-blue-200/60 text-sm mb-1">
+                      <p className="text-neon-muted-foreground text-sm mb-1">
                         📍 {booking.venue?.location || "—"}
                       </p>
-                      <p className="text-blue-200/60 text-sm mb-1">
+                      <p className="text-neon-muted-foreground text-sm mb-1">
                         📅 {formatDate(booking.timeslot.startAt)} &middot;{" "}
                         {formatTime(booking.timeslot.startAt)} – {formatTime(booking.timeslot.endAt)}
                       </p>
-                      <p className="text-blue-200/80 text-sm mt-2">
-                        <span className="text-blue-300/50">Purpose:</span> {booking.purpose}
+                      <p className="text-neon-muted-foreground text-sm mt-2">
+                        <span className="text-neon-muted-foreground">Purpose:</span> {booking.purpose}
                       </p>
 
                       {/* Approval Step Status */}
-                      <div className="mt-4 pt-3 border-t border-white/10">
+                      <div className="mt-4 pt-3 border-t border-neon-border">
                         {booking.status === "PENDING" && (
                           <div className="flex items-center gap-2 text-amber-300/80 text-xs">
                             <span>⏳ Step {currentStepNumber} of {totalSteps || 1} pending</span>
@@ -288,11 +288,11 @@ export default function DashboardPage() {
                         {booking.approvals && booking.approvals.length > 0 && (
                           <div className="mt-2 space-y-1">
                             {booking.approvals.map((app, idx) => (
-                              <div key={idx} className="text-xs text-blue-200/60 flex items-center gap-2">
+                              <div key={idx} className="text-xs text-neon-muted-foreground flex items-center gap-2">
                                 <span className={app.decision === "APPROVE" ? "text-emerald-400" : "text-red-400"}>
                                   ● Step {app.stepIndex + 1} ({app.decision}) by {app.approver?.name}
                                 </span>
-                                {app.comment && <span className="italic text-blue-300/80">&mdash; &quot;{app.comment}&quot;</span>}
+                                {app.comment && <span className="italic text-neon-muted-foreground">&mdash; &quot;{app.comment}&quot;</span>}
                               </div>
                             ))}
                           </div>
@@ -326,7 +326,7 @@ export default function DashboardPage() {
         >
           {editingBooking && (
             <div>
-              <p className="text-blue-200/60 text-sm mb-4">{editingBooking.venue?.name}</p>
+              <p className="text-neon-muted-foreground text-sm mb-4">{editingBooking.venue?.name}</p>
 
               {editError && (
                 <div className="mb-4 p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200 text-sm">
@@ -336,18 +336,18 @@ export default function DashboardPage() {
 
               <form onSubmit={handleModifySubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="modify-purpose" className="block text-sm text-blue-100 mb-1">Purpose</label>
+                  <label htmlFor="modify-purpose" className="block text-sm text-neon-muted-foreground mb-1">Purpose</label>
                   <input
                     id="modify-purpose"
                     type="text"
                     value={editForm.purpose}
                     onChange={(e) => setEditForm({ ...editForm, purpose: e.target.value })}
                     required
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
                 </div>
                 <div>
-                  <label htmlFor="modify-date" className="block text-sm text-blue-100 mb-1">Date</label>
+                  <label htmlFor="modify-date" className="block text-sm text-neon-muted-foreground mb-1">Date</label>
                   <input
                     id="modify-date"
                     type="date"
@@ -355,10 +355,10 @@ export default function DashboardPage() {
                     onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
                     min={todayDateStr()}
                     required
-                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
                   {checkingAvailability && (
-                    <p className="text-xs text-blue-300/50 mt-1">Checking availability…</p>
+                    <p className="text-xs text-neon-muted-foreground mt-1">Checking availability…</p>
                   )}
                   {!checkingAvailability && busySlots.length > 0 && (
                     <p className="text-xs text-amber-300/70 mt-1">
@@ -368,25 +368,25 @@ export default function DashboardPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="modify-start" className="block text-sm text-blue-100 mb-1">Start Time</label>
+                    <label htmlFor="modify-start" className="block text-sm text-neon-muted-foreground mb-1">Start Time</label>
                     <input
                       id="modify-start"
                       type="time"
                       value={editForm.startTime}
                       onChange={(e) => setEditForm({ ...editForm, startTime: e.target.value })}
                       required
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     />
                   </div>
                   <div>
-                    <label htmlFor="modify-end" className="block text-sm text-blue-100 mb-1">End Time</label>
+                    <label htmlFor="modify-end" className="block text-sm text-neon-muted-foreground mb-1">End Time</label>
                     <input
                       id="modify-end"
                       type="time"
                       value={editForm.endTime}
                       onChange={(e) => setEditForm({ ...editForm, endTime: e.target.value })}
                       required
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     />
                   </div>
                 </div>

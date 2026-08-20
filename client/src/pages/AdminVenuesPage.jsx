@@ -356,7 +356,7 @@ export default function AdminVenuesPage() {
                     </tr>
                   ) : (
                     venues.map((v) => (
-                      <tr key={v.id} className="border-b border-white/5 hover:bg-neon-muted/30 transition">
+                      <tr key={v.id} className="border-b border-neon-border hover:bg-neon-muted/30 transition">
                         <td className="p-4 text-neon-ink font-medium">{v.name}</td>
                         <td className="p-4 text-neon-muted-foreground">📍 {v.location}</td>
                         <td className="p-4 text-neon-muted-foreground">👥 {v.capacity} seats</td>
@@ -431,7 +431,7 @@ export default function AdminVenuesPage() {
                     </tr>
                   ) : (
                     chains.map((c) => (
-                      <tr key={c.id} className="border-b border-white/5 hover:bg-neon-muted/30 transition">
+                      <tr key={c.id} className="border-b border-neon-border hover:bg-neon-muted/30 transition">
                         <td className="p-4 text-neon-ink font-medium">{c.venueType}</td>
                         <td className="p-4 text-neon-muted-foreground font-mono">v{c.version}</td>
                         <td className="p-4 text-neon-muted-foreground">
@@ -576,7 +576,7 @@ export default function AdminVenuesPage() {
                 value={form.approvalChainId}
                 onChange={(e) => setForm({ ...form, approvalChainId: e.target.value })}
                 required
-                className="w-full px-3 py-2 bg-slate-800 border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
               >
                 <option value="" disabled>
                   Select a chain…
@@ -725,7 +725,7 @@ export default function AdminVenuesPage() {
                               Management first, or leave this on &ldquo;Any approver&rdquo;.
                             </p>
                           ) : (
-                            <div className="max-h-32 overflow-y-auto space-y-1 bg-slate-800/60 border border-neon-border rounded-lg p-2">
+                            <div className="max-h-32 overflow-y-auto space-y-1 bg-neon-muted/60 border border-neon-border rounded-lg p-2">
                               {tierApprovers.map((a) => (
                                 <label
                                   key={a.id}

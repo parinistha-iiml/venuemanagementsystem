@@ -36,7 +36,7 @@ export default function MyNotificationsPage() {
     <Layout>
       <div className="max-w-2xl mx-auto">
         <h1 className="text-2xl font-bold text-neon-ink mb-1">My Notifications</h1>
-        <p className="text-blue-200/60 text-sm mb-6">
+        <p className="text-neon-muted-foreground text-sm mb-6">
           A log of every notification sent to you — same content as the emails.
         </p>
 
@@ -45,7 +45,7 @@ export default function MyNotificationsPage() {
 
         {!loading && !error && notifications.length === 0 && (
           <Card hover={false}>
-            <p className="text-blue-200/60 text-sm">No notifications yet.</p>
+            <p className="text-neon-muted-foreground text-sm">No notifications yet.</p>
           </Card>
         )}
 
@@ -57,13 +57,13 @@ export default function MyNotificationsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium text-neon-ink">{n.subject}</p>
                   {isUnread && (
-                    <span className="text-[10px] uppercase tracking-wide text-blue-300 bg-blue-600/20 px-1.5 py-0.5 rounded shrink-0">
+                    <span className="text-[10px] uppercase tracking-wide text-neon-muted-foreground bg-blue-600/20 px-1.5 py-0.5 rounded shrink-0">
                       New
                     </span>
                   )}
                 </div>
-                <p className="text-blue-200/60 text-sm mt-1 whitespace-pre-line">{n.text}</p>
-                <p className="text-blue-300/40 text-[10px] mt-2">
+                <p className="text-neon-muted-foreground text-sm mt-1 whitespace-pre-line">{n.text}</p>
+                <p className="text-neon-muted-foreground text-[10px] mt-2">
                   {new Date(n.createdAt).toLocaleString()}
                 </p>
               </Card>

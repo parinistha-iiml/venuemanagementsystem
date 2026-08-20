@@ -57,7 +57,7 @@ export default function ApprovalsPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-neon-ink">Pending Approvals</h1>
-          <p className="text-blue-200/60 mt-1">Requests awaiting your tier decision</p>
+          <p className="text-neon-muted-foreground mt-1">Requests awaiting your tier decision</p>
         </div>
 
         {error && (
@@ -70,7 +70,7 @@ export default function ApprovalsPage() {
 
         {!loading && bookings.length === 0 && (
           <Card className="text-center py-16">
-            <p className="text-blue-200/60 text-lg">No pending approvals for your tier</p>
+            <p className="text-neon-muted-foreground text-lg">No pending approvals for your tier</p>
           </Card>
         )}
 
@@ -84,23 +84,23 @@ export default function ApprovalsPage() {
                       <h3 className="text-lg font-semibold text-neon-ink">{b.venue?.name}</h3>
                       <Badge status={b.status} />
                     </div>
-                    <p className="text-blue-200/60 text-sm">
-                      Requested by <span className="text-blue-300 font-medium">{b.booker?.name}</span>
+                    <p className="text-neon-muted-foreground text-sm">
+                      Requested by <span className="text-neon-muted-foreground font-medium">{b.booker?.name}</span>
                     </p>
-                    <p className="text-blue-200/60 text-sm mt-1">
+                    <p className="text-neon-muted-foreground text-sm mt-1">
                       📅 {fmt(b.timeslot.startAt)} &middot; {fmtT(b.timeslot.startAt)} – {fmtT(b.timeslot.endAt)}
                     </p>
-                    <p className="text-blue-200/80 text-sm mt-2">
-                      <span className="text-blue-300/50">Purpose:</span> {b.purpose}
+                    <p className="text-neon-muted-foreground text-sm mt-2">
+                      <span className="text-neon-muted-foreground">Purpose:</span> {b.purpose}
                     </p>
-                    <p className="text-blue-300/40 text-xs mt-2">
+                    <p className="text-neon-muted-foreground text-xs mt-2">
                       Step {(b.currentStepIndex ?? 0) + 1} of {b.approvalChainSnapshot?.length || 1}
                     </p>
                     {b.proofDocument ? (
                       <button
                         type="button"
                         onClick={() => openProofDocument(b.id).catch((err) => alert(err.message))}
-                        className="inline-block text-sm text-blue-300 hover:text-blue-200 mt-2"
+                        className="inline-block text-sm text-neon-muted-foreground hover:text-neon-muted-foreground mt-2"
                       >
                         📄 View proof document ({b.proofDocument.fileName})
                       </button>
@@ -147,7 +147,7 @@ export default function ApprovalsPage() {
           {activeDecision && (
             <form onSubmit={handleDecision} id="decision-form">
               <div className="mb-4">
-                <label htmlFor="decision-comment" className="block text-sm text-blue-100 mb-1">
+                <label htmlFor="decision-comment" className="block text-sm text-neon-muted-foreground mb-1">
                   Comment {activeDecision.decision === "REJECT" && <span className="text-red-400">*</span>}
                 </label>
                 <textarea
@@ -157,7 +157,7 @@ export default function ApprovalsPage() {
                   placeholder={activeDecision.decision === "REJECT" ? "Reason for rejection (required)" : "Optional comment"}
                   rows={3}
                   required={activeDecision.decision === "REJECT"}
-                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink placeholder-neon-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
               <div className="flex gap-3">

@@ -86,7 +86,7 @@ export default function NotificationBell() {
       <button
         onClick={handleBellClick}
         aria-label="Notifications"
-        className="relative p-2 text-blue-200 hover:text-white rounded-lg border border-white/10"
+        className="relative p-2 text-neon-muted-foreground hover:text-neon-ink rounded-lg border border-neon-border"
       >
         🔔
         {unreadCount > 0 && (
@@ -101,7 +101,7 @@ export default function NotificationBell() {
           {toasts.length > 1 && (
             <button
               onClick={handleCloseAll}
-              className="mb-2 w-full text-right text-[11px] text-blue-300/60 hover:text-white transition"
+              className="mb-2 w-full text-right text-[11px] text-neon-muted-foreground hover:text-neon-ink transition"
             >
               Close all
             </button>
@@ -110,19 +110,19 @@ export default function NotificationBell() {
             {toasts.map((toast) => (
               <div
                 key={toast.id}
-                className="rounded-lg border border-white/10 bg-slate-900/95 backdrop-blur-xl shadow-xl p-3 text-sm animate-in fade-in slide-in-from-top-2"
+                className="rounded-lg border border-neon-border bg-neon-card backdrop-blur-xl shadow-xl p-3 text-sm animate-in fade-in slide-in-from-top-2"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium text-white">{toast.subject}</p>
+                  <p className="font-medium text-neon-ink">{toast.subject}</p>
                   <button
                     onClick={() => handleCloseToast(toast.id)}
                     aria-label="Dismiss notification"
-                    className="text-blue-300/60 hover:text-white shrink-0 leading-none text-lg"
+                    className="text-neon-muted-foreground hover:text-neon-ink shrink-0 leading-none text-lg"
                   >
                     ×
                   </button>
                 </div>
-                <p className="text-blue-200/60 mt-1 whitespace-pre-line">{toast.text}</p>
+                <p className="text-neon-muted-foreground mt-1 whitespace-pre-line">{toast.text}</p>
               </div>
             ))}
           </div>

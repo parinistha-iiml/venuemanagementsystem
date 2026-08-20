@@ -102,18 +102,18 @@ export default function HomePage() {
         {!hasConversation && (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
             <h1 className="text-3xl font-bold text-neon-ink mb-2">Hi{user?.name ? `, ${user.name}` : ""}!</h1>
-            <p className="text-blue-200/60 mb-10">
+            <p className="text-neon-muted-foreground mb-10">
               Tell me what you need — e.g. &ldquo;a room for 40 people with a projector&rdquo; — I&rsquo;ll help you narrow it down to a venue, date, and time.
             </p>
 
             <form onSubmit={handleSend} className="w-full max-w-2xl">
-              <div className="flex gap-2 bg-white/5 border border-white/10 rounded-full p-1.5 pl-5 focus-within:ring-2 focus-within:ring-neon-primary/50 transition">
+              <div className="flex gap-2 bg-neon-muted border border-neon-border rounded-full p-1.5 pl-5 focus-within:ring-2 focus-within:ring-neon-primary/50 transition">
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Describe what you need…"
-                  className="flex-1 bg-transparent text-neon-ink placeholder:text-zinc-500 focus:outline-none text-sm"
+                  className="flex-1 bg-transparent text-neon-ink placeholder:text-neon-muted-foreground focus:outline-none text-sm"
                   autoFocus
                 />
                 <button
@@ -134,7 +134,7 @@ export default function HomePage() {
                       <span className="text-2xl">{card.icon}</span>
                       <div>
                         <p className="text-neon-ink font-medium text-sm">{card.label}</p>
-                        <p className="text-blue-200/50 text-xs mt-0.5">{card.description}</p>
+                        <p className="text-neon-muted-foreground text-xs mt-0.5">{card.description}</p>
                       </div>
                     </div>
                   </Card>
@@ -153,7 +153,7 @@ export default function HomePage() {
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
                       m.role === "user"
                         ? "bg-neon-primary text-neon-primary-foreground"
-                        : "bg-white/5 text-zinc-200 border border-neon-border"
+                        : "bg-neon-muted text-neon-ink border border-neon-border"
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{m.text}</p>
@@ -164,10 +164,10 @@ export default function HomePage() {
                         {m.venues.map((v) => (
                           <div
                             key={v.id}
-                            className="rounded-xl bg-black/30 border border-neon-border px-3 py-2"
+                            className="rounded-xl bg-neon-muted border border-neon-border px-3 py-2"
                           >
                             <p className="text-neon-ink text-xs font-medium truncate">{v.name}</p>
-                            <p className="text-zinc-400 text-[11px]">
+                            <p className="text-neon-muted-foreground text-[11px]">
                               {v.type} · seats {v.capacity} · {v.location}
                             </p>
                           </div>
@@ -198,7 +198,7 @@ export default function HomePage() {
               ))}
               {isSending && (
                 <div className="flex justify-start">
-                  <div className="bg-white/5 border border-neon-border rounded-2xl px-4 py-2.5 text-sm text-zinc-400">
+                  <div className="bg-neon-muted border border-neon-border rounded-2xl px-4 py-2.5 text-sm text-neon-muted-foreground">
                     Thinking…
                   </div>
                 </div>
@@ -206,14 +206,14 @@ export default function HomePage() {
               {error && <p className="text-red-300 text-xs px-1">{error}</p>}
             </div>
 
-            <form onSubmit={handleSend} className="pt-2 border-t border-white/10">
-              <div className="flex gap-2 bg-white/5 border border-white/10 rounded-full p-1.5 pl-5 focus-within:ring-2 focus-within:ring-neon-primary/50 transition">
+            <form onSubmit={handleSend} className="pt-2 border-t border-neon-border">
+              <div className="flex gap-2 bg-neon-muted border border-neon-border rounded-full p-1.5 pl-5 focus-within:ring-2 focus-within:ring-neon-primary/50 transition">
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Describe what you need…"
-                  className="flex-1 bg-transparent text-neon-ink placeholder:text-zinc-500 focus:outline-none text-sm"
+                  className="flex-1 bg-transparent text-neon-ink placeholder:text-neon-muted-foreground focus:outline-none text-sm"
                   disabled={isSending}
                 />
                 <button

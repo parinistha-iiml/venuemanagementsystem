@@ -42,7 +42,7 @@ function VenueImagePlaceholder({ type, name }) {
   const icon = TYPE_ICONS[(type || "").toLowerCase()] || DEFAULT_ICON;
   return (
     <div
-      className={`h-32 w-full bg-gradient-to-br ${gradient} flex items-center justify-center border-y border-white/10`}
+      className={`h-32 w-full bg-gradient-to-br ${gradient} flex items-center justify-center border-y border-neon-border`}
     >
       <span className="text-5xl drop-shadow-lg" aria-hidden="true">
         {icon}
@@ -57,7 +57,7 @@ function VenueCard({ venue, onShowAvailability }) {
     <Card hover={false} className="p-0 overflow-hidden flex flex-col">
       <div className="p-4 pb-2">
         <p className="text-neon-ink font-semibold text-base leading-snug truncate">{venue.name}</p>
-        <p className="text-blue-300/50 text-xs mt-0.5 capitalize truncate">{venue.type || "Venue"}</p>
+        <p className="text-neon-muted-foreground text-xs mt-0.5 capitalize truncate">{venue.type || "Venue"}</p>
       </div>
 
       <VenueImagePlaceholder type={venue.type} name={venue.name} />
@@ -66,7 +66,7 @@ function VenueCard({ venue, onShowAvailability }) {
         {count === 0 ? (
           <span className="text-emerald-300/80 text-sm">✓ No bookings in this range</span>
         ) : (
-          <span className="text-sm text-blue-300 inline-flex items-center gap-1.5">
+          <span className="text-sm text-neon-muted-foreground inline-flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
             {count} booking{count === 1 ? "" : "s"} upcoming
           </span>
@@ -143,7 +143,7 @@ export default function PublicBoardPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 md:p-8">
+    <div className="min-h-screen bg-neon-background p-4 md:p-8">
       <div className="fixed inset-0 -z-10">
         <PlasmaBackground />
       </div>
@@ -153,28 +153,28 @@ export default function PublicBoardPage() {
             <span className="text-neon-ink text-xl">🏛</span>
           </div>
           <h1 className="text-3xl font-bold text-neon-ink mb-2">Venue Availability</h1>
-          <p className="text-blue-200/60">IIM Lucknow Campus &middot; Public Board</p>
+          <p className="text-neon-muted-foreground">IIM Lucknow Campus &middot; Public Board</p>
         </div>
 
         <Card hover={false} className="flex flex-wrap gap-4 items-end justify-center sm:justify-start">
           <div>
-            <label htmlFor="pub-start" className="block text-sm text-blue-200/60 mb-1">From Date</label>
+            <label htmlFor="pub-start" className="block text-sm text-neon-muted-foreground mb-1">From Date</label>
             <input
               id="pub-start"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
           <div>
-            <label htmlFor="pub-end" className="block text-sm text-blue-200/60 mb-1">To Date</label>
+            <label htmlFor="pub-end" className="block text-sm text-neon-muted-foreground mb-1">To Date</label>
             <input
               id="pub-end"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="px-3 py-2 bg-white border border-neon-border rounded-lg text-neon-ink text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
           <Button onClick={() => load()} id="pub-search-btn" className="px-6">
@@ -190,7 +190,7 @@ export default function PublicBoardPage() {
 
         {!loading && venues.length === 0 && !error && (
           <Card className="text-center py-16">
-            <p className="text-blue-200/60">No availability records found for this date range</p>
+            <p className="text-neon-muted-foreground">No availability records found for this date range</p>
           </Card>
         )}
 
@@ -203,7 +203,7 @@ export default function PublicBoardPage() {
         )}
 
         <div className="text-center pt-4">
-          <a href="/login" className="text-blue-300/80 hover:text-blue-200 text-sm font-medium transition">
+          <a href="/login" className="text-neon-muted-foreground hover:text-neon-muted-foreground text-sm font-medium transition">
             Sign in to submit a booking request →
           </a>
         </div>

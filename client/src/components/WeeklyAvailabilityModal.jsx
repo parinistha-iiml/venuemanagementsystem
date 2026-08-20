@@ -137,24 +137,24 @@ export default function WeeklyAvailabilityModal({
           <button
             type="button"
             onClick={() => setWeekStart((d) => addDays(d, -7))}
-            className="p-1.5 rounded-full text-blue-200/70 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-full text-neon-muted-foreground hover:text-neon-ink hover:bg-neon-muted transition"
             aria-label="Previous week"
           >
             ←
           </button>
-          <p className="text-blue-200/70 text-sm font-medium w-40 text-center">
+          <p className="text-neon-muted-foreground text-sm font-medium w-40 text-center">
             {fmtWeekRange(weekStart, addDays(weekStart, 6))}
           </p>
           <button
             type="button"
             onClick={() => setWeekStart((d) => addDays(d, 7))}
-            className="p-1.5 rounded-full text-blue-200/70 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-full text-neon-muted-foreground hover:text-neon-ink hover:bg-neon-muted transition"
             aria-label="Next week"
           >
             →
           </button>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-blue-200/50">
+        <div className="flex items-center gap-3 text-[11px] text-neon-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm bg-red-500/70 border border-red-400/50 inline-block" />
             Booked
@@ -179,20 +179,20 @@ export default function WeeklyAvailabilityModal({
       )}
 
       {onSlotDoubleClick && (
-        <p className="text-blue-300/40 text-[11px] mb-2">Double-click an open hourly slot to start a booking.</p>
+        <p className="text-neon-muted-foreground text-[11px] mb-2">Double-click an open hourly slot to start a booking.</p>
       )}
 
       {/* Scrolling hourly grid — this is the part that scrolls to the sign-in / proceed button below it. */}
-      <div className="max-h-[55vh] overflow-y-auto border border-white/10 rounded-xl">
-        <div className="grid grid-cols-[3.5rem_repeat(7,1fr)] sticky top-0 z-10 bg-neon-card/95 backdrop-blur border-b border-white/10">
+      <div className="max-h-[55vh] overflow-y-auto border border-neon-border rounded-xl">
+        <div className="grid grid-cols-[3.5rem_repeat(7,1fr)] sticky top-0 z-10 bg-neon-card/95 backdrop-blur border-b border-neon-border">
           <div />
           {days.map((day) => (
             <div
               key={day.toISOString()}
-              className={`text-center py-2 border-l border-white/10 ${isToday(day) ? "text-white" : "text-blue-200/70"}`}
+              className={`text-center py-2 border-l border-neon-border ${isToday(day) ? "text-neon-ink" : "text-neon-muted-foreground"}`}
             >
               <p className="text-[10px] uppercase tracking-wide">{fmtDayLabel(day)}</p>
-              <p className={`text-sm font-semibold ${isToday(day) ? "text-blue-300" : ""}`}>{fmtDayNum(day)}</p>
+              <p className={`text-sm font-semibold ${isToday(day) ? "text-neon-muted-foreground" : ""}`}>{fmtDayNum(day)}</p>
             </div>
           ))}
         </div>
@@ -209,7 +209,7 @@ export default function WeeklyAvailabilityModal({
                 <div
                   key={h}
                   style={{ height: HOUR_ROW_PX }}
-                  className="text-[10px] text-blue-300/40 text-right pr-2 pt-0.5 border-b border-white/5"
+                  className="text-[10px] text-neon-muted-foreground text-right pr-2 pt-0.5 border-b border-neon-border"
                 >
                   {fmtHour(h)}
                 </div>
@@ -218,12 +218,12 @@ export default function WeeklyAvailabilityModal({
 
             {/* One column per day */}
             {days.map((day) => (
-              <div key={day.toISOString()} className="relative border-l border-white/10">
+              <div key={day.toISOString()} className="relative border-l border-neon-border">
                 {HOURS.map((h) => (
                   <div
                     key={h}
                     style={{ height: HOUR_ROW_PX }}
-                    className={`border-b border-white/5 ${onSlotDoubleClick ? "cursor-pointer hover:bg-white/5" : ""} transition-colors`}
+                    className={`border-b border-neon-border ${onSlotDoubleClick ? "cursor-pointer hover:bg-neon-muted" : ""} transition-colors`}
                     onDoubleClick={() => handleCellDoubleClick(day, h)}
                   />
                 ))}
@@ -260,7 +260,7 @@ export default function WeeklyAvailabilityModal({
       </div>
 
       {showSignInPrompt && (
-        <div className="mt-4 pt-4 border-t border-white/10 text-center">
+        <div className="mt-4 pt-4 border-t border-neon-border text-center">
           <a
             href="/login"
             className="inline-flex items-center justify-center w-full px-4 py-2.5 rounded-neon bg-neon-primary hover:brightness-110 text-neon-primary-foreground text-sm font-medium shadow-lg shadow-neon-primary/20 transition"
@@ -271,7 +271,7 @@ export default function WeeklyAvailabilityModal({
       )}
 
       {!showSignInPrompt && !onSlotDoubleClick && (
-        <div className="mt-4 pt-4 border-t border-white/10 flex justify-end">
+        <div className="mt-4 pt-4 border-t border-neon-border flex justify-end">
           <Button variant="secondary" onClick={onClose}>
             Close
           </Button>
