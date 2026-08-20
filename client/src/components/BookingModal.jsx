@@ -271,6 +271,7 @@ export default function BookingModal({
 
             <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
               <p className="text-amber-200/80 text-xs">
+                This venue requires bookings at least {insufficientNotice} hour{insufficientNotice === 1 ? "" : "s"} in advance, so there's time for approval.
                 ⚠️ Changing date, time, or venue after submission will re-trigger the approval process.
               </p>
             </div>

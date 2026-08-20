@@ -23,6 +23,12 @@ router.get(
   requireVenueBlockAccess,
   adminController.listVenueBlocks
 );
+router.get(
+  "/admin/venues/:id/blocks/affected-count",
+  authenticate,
+  requireVenueBlockAccess,
+  adminController.getAffectedBookingsCount
+);
 router.post(
   "/admin/venues/:id/blocks",
   authenticate,

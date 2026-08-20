@@ -5,7 +5,13 @@
 // `canBlock` flag (from GET /venues) says this user may act on, so people
 // aren't shown venues they'd get a 403 trying to block.
 import { useState, useEffect } from "react";
-import { fetchVenues, fetchVenueBlocks, createVenueBlock, removeVenueBlock } from "../lib/apiClient.js";
+import {
+  fetchVenues,
+  fetchVenueBlocks,
+  createVenueBlock,
+  removeVenueBlock,
+  fetchAffectedBookingsCount,
+} from "../lib/apiClient.js";
 import { nowDateTimeLocalStr } from "../lib/dateUtils.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Layout from "../components/Layout.jsx";
@@ -66,6 +72,31 @@ function expandOccurrences(firstStart, firstEnd, recurDays, recurUntil) {
   return occurrences;
 }
 
+/**
+ * Best-effort window list for the CURRENT form state, used only for the
+ * live "this will affect N bookings" preview — returns null when the form
+ * isn't complete/valid enough yet to compute anything (the preview simply
+ * doesn't show in that case; handleSubmit does the real, error-surfacing
+ * validation on actual submit).
+ */
+function computeFormWindows(form) {
+  if (!form.startAt || !form.endAt) return null;
+  const start = new Date(form.startAt);
+  const end = new Date(form.endAt);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) return null;
+
+  if (!form.recurring) return [{ startAt: start, endAt: end }];
+
+  if (form.recurDays.length === 0 || !form.recurUntil) return null;
+  const until = new Date(form.recurUntil);
+  if (Number.isNaN(until.getTime()) || until < start) return null;
+
+  const occurrences = expandOccurrences(start, end, form.recurDays, form.recurUntil);
+  return occurrences.length > 0
+    ? occurrences.map((o) => ({ startAt: o.startAt, endAt: o.endAt }))
+    : null;
+}
+
 export default function BlockVenuePage() {
   const { user } = useAuth();
   const [venues, setVenues] = useState([]);
@@ -74,12 +105,18 @@ export default function BlockVenuePage() {
   const [loadingVenues, setLoadingVenues] = useState(true);
   const [loadingBlocks, setLoadingBlocks] = useState(false);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [removingId, setRemovingId] = useState(null);
+  // Live preview of how many active bookings the current form's window(s)
+  // would cancel — null while not yet computed/loading, a number once
+  // known. Debounced so it doesn't fire a request on every keystroke.
+  const [affectedCount, setAffectedCount] = useState(null);
+  const [loadingAffectedCount, setLoadingAffectedCount] = useState(false);
 
   const loadVenues = async () => {
     try {
@@ -122,6 +159,46 @@ export default function BlockVenuePage() {
   useEffect(() => {
     loadBlocks(selectedVenueId);
   }, [selectedVenueId]);
+
+  // Debounced "this will affect N bookings" preview — recomputed whenever
+  // the relevant form fields change, while the modal is open. 400ms so it
+  // doesn't fire a request on every keystroke while typing times/dates.
+  useEffect(() => {
+    if (!showForm || !selectedVenueId) {
+      setAffectedCount(null);
+      return;
+    }
+    const windows = computeFormWindows(form);
+    if (!windows) {
+      setAffectedCount(null);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingAffectedCount(true);
+    const timer = setTimeout(() => {
+      fetchAffectedBookingsCount(
+        selectedVenueId,
+        windows.map((w) => ({ startAt: w.startAt.toISOString(), endAt: w.endAt.toISOString() }))
+      )
+        .then((data) => {
+          if (!cancelled) setAffectedCount(data?.count ?? 0);
+        })
+        .catch(() => {
+          // Preview failing shouldn't block the form — handleSubmit's own
+          // create calls are still the real source of truth either way.
+          if (!cancelled) setAffectedCount(null);
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingAffectedCount(false);
+        });
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [showForm, selectedVenueId, form.startAt, form.endAt, form.recurring, form.recurDays, form.recurUntil]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -167,21 +244,29 @@ export default function BlockVenuePage() {
 
     setSubmitting(true);
     let created = 0;
+    let totalCancelledBookings = 0;
     try {
       // Sequential, not Promise.all — so if one occurrence fails partway
       // through (e.g. a conflict on just one date), the error message can
       // say exactly how many succeeded rather than an all-or-nothing result.
       for (const occ of occurrences) {
-        await createVenueBlock(selectedVenueId, {
+        const result = await createVenueBlock(selectedVenueId, {
           startAt: occ.startAt.toISOString(),
           endAt: occ.endAt.toISOString(),
           recurring: form.recurring,
           reason: form.reason.trim(),
         });
         created += 1;
+        totalCancelledBookings += result?.cancelledBookingsCount ?? 0;
       }
       setShowForm(false);
       setForm(EMPTY_FORM);
+      setSuccessMessage(
+        `${created} block${created === 1 ? "" : "s"} created.` +
+          (totalCancelledBookings > 0
+            ? ` ${totalCancelledBookings} upcoming booking${totalCancelledBookings === 1 ? "" : "s"} ${totalCancelledBookings === 1 ? "was" : "were"} cancelled as a result.`
+            : "")
+      );
       loadBlocks(selectedVenueId);
     } catch (err) {
       setFormError(
@@ -231,13 +316,26 @@ export default function BlockVenuePage() {
             </p>
           </div>
           {selectedVenueId && (
-            <Button onClick={() => setShowForm(true)}>+ Add Block</Button>
+            <Button onClick={() => { setShowForm(true); setSuccessMessage(""); }}>+ Add Block</Button>
           )}
         </div>
 
         {error && (
           <div className="p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200">
             {error}
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-200 flex items-start justify-between gap-3">
+            <p>{successMessage}</p>
+            <button
+              onClick={() => setSuccessMessage("")}
+              aria-label="Dismiss"
+              className="text-emerald-300/60 hover:text-white shrink-0 leading-none text-lg"
+            >
+              ×
+            </button>
           </div>
         )}
 
@@ -459,6 +557,19 @@ export default function BlockVenuePage() {
                 </p>
               );
             })()}
+
+            {loadingAffectedCount && (
+              <p className="text-blue-300/40 text-xs">Checking for affected bookings…</p>
+            )}
+
+            {!loadingAffectedCount && affectedCount != null && affectedCount > 0 && (
+              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                <p className="text-amber-200/80 text-xs">
+                  ⚠️ This will cancel {affectedCount} upcoming booking{affectedCount === 1 ? "" : "s"} that {affectedCount === 1 ? "falls" : "fall"}{" "}
+                  within the blocked time{form.recurring ? "(s)" : ""}. Affected bookers will be notified automatically.
+                </p>
+              </div>
+            )}
 
             <div className="flex gap-3 pt-2">
               <Button

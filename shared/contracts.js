@@ -97,6 +97,25 @@ export const contracts = Object.freeze({
     createdAt: "datetime",
   },
 
+  // Response of POST /admin/venues/:id/blocks — the created block, plus how
+  // many currently-active bookings the block cascade-cancelled (US-A4
+  // extension: a new block cancels any PENDING/APPROVED/MODIFIED booking
+  // that falls in its window; applies only going forward, never
+  // retroactively to pre-existing blocks).
+  VenueBlockCreateResponse: {
+    block: "VenueBlockDTO",
+    cancelledBookingsCount: "number",
+  },
+
+  // Response of GET /admin/venues/:id/blocks/affected-count?windows=<JSON
+  // array of {startAt, endAt}> — a pre-submit preview of
+  // cancelledBookingsCount above, combined across every window (so a
+  // recurring block's several occurrences show ONE total, not one count
+  // per occurrence).
+  AffectedBookingsCountDTO: {
+    count: "number",
+  },
+
   DelegationRequest: {
     delegateId: "string",
     startAt: "datetime",

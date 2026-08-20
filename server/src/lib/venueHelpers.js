@@ -1,6 +1,7 @@
 import prisma from "./prisma.js";
-import { ACTIVE_SLOT_STATUSES } from "./constants.js";
+import { ACTIVE_SLOT_STATUSES, BookingStatus } from "./constants.js";
 import { timeslotsOverlap } from "./bookingHelpers.js";
+import { assertTransition } from "./stateMachine.js";
 
 /**
  * Same normalization as approvalController.js's stepApproverIds — a step's
@@ -77,4 +78,91 @@ export function activeBookingOverlapFilter(start, end) {
     startAt: { lt: end },
     endAt: { gt: start },
   };
+}
+
+/**
+ * Count of currently-active (PENDING/APPROVED/MODIFIED) bookings on a venue
+ * that overlap ANY of the given windows — used by the Block Venue modal's
+ * "this will affect N bookings" warning before the block is actually
+ * created. windows is an array of {start, end} Date pairs (one per
+ * recurrence occurrence for a recurring block, or a single-element array
+ * for a one-off block). Counts each booking once even if it overlaps more
+ * than one occurrence.
+ */
+export async function countAffectedBookings(venueId, windows, tx = prisma) {
+  if (!Array.isArray(windows) || windows.length === 0) return 0;
+
+  const bookings = await tx.booking.findMany({
+    where: {
+      venueId,
+      status: { in: [...ACTIVE_SLOT_STATUSES] },
+    },
+    select: { id: true, startAt: true, endAt: true },
+  });
+
+  return bookings.filter((b) =>
+    windows.some((w) => timeslotsOverlap(w.start, w.end, b.startAt, b.endAt))
+  ).length;
+}
+
+/**
+ * Cancels every currently-active booking on a venue that overlaps [start,
+ * end) — the cascade fired when a NEW venue block is created (US-A4
+ * extension: "blocking a venue cancels upcoming meetings in that window").
+ * Only applies going forward, to blocks created from now on — deliberately
+ * does not sweep pre-existing blocks. Mirrors cancelBooking in
+ * bookingController.js exactly (same status transition, notification, audit
+ * log shape) but is triggered by the block instead of the booker, so the
+ * audit log's actorId is the person who created the block and the trigger
+ * reason is recorded distinctly. Must run INSIDE the same transaction as
+ * the venue_blocks insert — caller is responsible for calling
+ * attemptImmediateDeliveryForBooking() per returned id AFTER that
+ * transaction commits (never inline immediate delivery inside a
+ * transaction — see outboxWorker.js).
+ */
+export async function cancelBookingsForNewBlock(tx, venueId, start, end, actorId, blockId) {
+  const overlapping = await tx.booking.findMany({
+    where: {
+      venueId,
+      ...activeBookingOverlapFilter(start, end),
+    },
+  });
+
+  const cancelledIds = [];
+  for (const booking of overlapping) {
+    assertTransition(booking.status, BookingStatus.CANCELLED);
+
+    await tx.booking.update({
+      where: { id: booking.id },
+      data: { status: BookingStatus.CANCELLED },
+    });
+
+    await tx.notificationOutbox.create({
+      data: {
+        bookingId: booking.id,
+        recipientId: booking.bookerId,
+        templateKey: "BOOKING_CANCELLED",
+        payload: { bookingId: booking.id, reason: "venue_blocked" },
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "booking",
+        entityId: booking.id,
+        action: "CANCEL_BOOKING",
+        actorId,
+        metadata: {
+          previousStatus: booking.status,
+          newStatus: BookingStatus.CANCELLED,
+          trigger: "venue_block_created",
+          venueBlockId: blockId,
+        },
+      },
+    });
+
+    cancelledIds.push(booking.id);
+  }
+
+  return cancelledIds;
 }

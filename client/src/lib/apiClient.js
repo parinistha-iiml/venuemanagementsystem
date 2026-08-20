@@ -250,6 +250,15 @@ export async function removeVenueBlock(blockId) {
   });
 }
 
+// Preview, before submitting, how many currently-active bookings a
+// (possibly recurring, i.e. multi-occurrence) block would cancel. windows
+// is an array of {startAt, endAt} ISO-string pairs — combined into ONE
+// count across every occurrence server-side.
+export async function fetchAffectedBookingsCount(venueId, windows) {
+  const params = new URLSearchParams({ windows: JSON.stringify(windows) });
+  return request(`${API_BASE}/admin/venues/${venueId}/blocks/affected-count?${params}`);
+}
+
 // ── Admin ──
 export async function fetchUsers() {
   return request(`${API_BASE}/admin/users`);

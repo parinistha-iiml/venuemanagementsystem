@@ -1,4 +1,6 @@
 import prisma from "../lib/prisma.js";
+import { cancelBookingsForNewBlock, countAffectedBookings } from "../lib/venueHelpers.js";
+import { attemptImmediateDeliveryForBooking } from "../lib/outboxWorker.js";
 //import { Role } from "../../../shared/index.js";
 
 /**
@@ -87,10 +89,79 @@ export async function createVenueBlock(req, res, next) {
         },
       });
 
-      return created;
+      // US-A4 extension: blocking a venue cancels any currently-active
+      // booking that falls within the block's window — applies only to
+      // this new block going forward, not swept retroactively onto
+      // pre-existing blocks.
+      const cancelledBookingIds = await cancelBookingsForNewBlock(
+        tx,
+        venueId,
+        start,
+        end,
+        req.user.id,
+        created.id
+      );
+
+      return { created, cancelledBookingIds };
     });
 
-    return res.status(201).json({ block });
+    // Immediate delivery happens AFTER the transaction commits, same rule
+    // as every other cancellation path — see outboxWorker.js.
+    for (const bookingId of block.cancelledBookingIds) {
+      await attemptImmediateDeliveryForBooking(bookingId);
+    }
+
+    return res.status(201).json({
+      block: block.created,
+      cancelledBookingsCount: block.cancelledBookingIds.length,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * GET /api/admin/venues/:id/blocks/affected-count — preview, before a block
+ * is actually created, how many currently-active bookings would be
+ * cancelled by it. Accepts one or more windows (?windows=<JSON array of
+ * {startAt, endAt}>) so a recurring block's modal can show ONE combined
+ * count across every occurrence in a single request, rather than the
+ * client firing one request per occurrence.
+ */
+export async function getAffectedBookingsCount(req, res, next) {
+  try {
+    const { id: venueId } = req.params;
+    const { windows } = req.query;
+
+    if (!windows) {
+      return res.status(400).json({ error: "windows query param is required." });
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(windows);
+    } catch {
+      return res.status(400).json({ error: "windows must be a JSON array." });
+    }
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return res.status(400).json({ error: "windows must be a non-empty array." });
+    }
+
+    const venue = await prisma.venue.findUnique({ where: { id: venueId } });
+    if (!venue) {
+      return res.status(404).json({ error: "Venue not found." });
+    }
+
+    const parsedWindows = parsed.map((w) => ({
+      start: new Date(w.startAt),
+      end: new Date(w.endAt),
+    }));
+    if (parsedWindows.some((w) => Number.isNaN(w.start.getTime()) || Number.isNaN(w.end.getTime()) || w.end <= w.start)) {
+      return res.status(400).json({ error: "Each window needs a valid startAt before endAt." });
+    }
+
+    const count = await countAffectedBookings(venueId, parsedWindows);
+    return res.json({ count });
   } catch (error) {
     next(error);
   }
