@@ -1,21 +1,21 @@
 // Booker-side availability board (side nav: "Availability"). Same
 // card-grid + Teams-style weekly view as the public board, but
-// authenticated — so double-clicking an open hourly slot opens the real
-// VenueBookingsModal prefilled with that date/time, instead of ending in a
-// sign-in prompt.
+// authenticated — so double-clicking an open hourly slot redirects to
+// Search Venues and opens the real booking modal there, prefilled with
+// that date/time.
 import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { fetchVenues, fetchVenueAvailability } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
 import WeeklyAvailabilityModal from "../components/WeeklyAvailabilityModal.jsx";
-import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
 import { Button, Card, Spinner } from "../components/ui/index.js";
 
 export default function AvailabilityPage() {
+  const navigate = useNavigate();
   const [venues, setVenues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeVenue, setActiveVenue] = useState(null); // venue shown in the weekly grid, or null
-  const [bookingPrefill, setBookingPrefill] = useState(null); // { venue, date, startTime, endTime } | null
 
   useEffect(() => {
     (async () => {
@@ -39,9 +39,10 @@ export default function AvailabilityPage() {
   );
 
   // Double-clicking an open cell in the weekly grid should feel like
-  // picking a slot in a Teams room-booking calendar: close the availability
-  // grid and land straight in the real booking form with date/start/end
-  // already filled in (end defaults to +1 hour).
+  // picking a slot in a Teams room-booking calendar: hand off to Search
+  // Venues (the page with the real booking flow, proof-document upload,
+  // etc.) with the venue + date/start/end already worked out (end defaults
+  // to +1 hour) so it can open VenueBookingsModal pre-filled on arrival.
   const handleSlotDoubleClick = (venue, clickedStart) => {
     const date = clickedStart.toISOString().slice(0, 10);
     const pad = (n) => String(n).padStart(2, "0");
@@ -49,8 +50,7 @@ export default function AvailabilityPage() {
     const endDate = new Date(clickedStart.getTime() + 60 * 60 * 1000);
     const endTime = `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`;
 
-    setActiveVenue(null);
-    setBookingPrefill({ venue, date, startTime, endTime });
+    navigate("/search", { state: { bookVenueId: venue.id, date, startTime, endTime } });
   };
 
   return (
@@ -98,14 +98,6 @@ export default function AvailabilityPage() {
           onClose={() => setActiveVenue(null)}
           fetchSlots={fetchVenueAvailability}
           onSlotDoubleClick={(clickedStart) => handleSlotDoubleClick(activeVenue, clickedStart)}
-        />
-
-        <VenueBookingsModal
-          venue={bookingPrefill?.venue}
-          onClose={() => setBookingPrefill(null)}
-          initialDate={bookingPrefill?.date}
-          initialStartTime={bookingPrefill?.startTime}
-          initialEndTime={bookingPrefill?.endTime}
         />
       </div>
     </Layout>

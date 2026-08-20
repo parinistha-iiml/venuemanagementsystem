@@ -1,15 +1,21 @@
 import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { fetchVenues } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
 import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
 import { Button, Card, Spinner } from "../components/ui/index.js";
 
 export default function SearchPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [venues, setVenues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState({ type: "", minCapacity: "", attributes: "" });
   const [showVenueBookingsModal, setShowVenueBookingsModal] = useState(null);
+  // Prefill carried over from AvailabilityPage's double-click-a-slot flow
+  // (navigate("/search", { state: { bookVenueId, date, startTime, endTime } })).
+  const [prefill, setPrefill] = useState(null);
 
   const loadVenues = async () => {
     try {
@@ -32,12 +38,30 @@ export default function SearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Once venues have loaded, honor an incoming double-click-to-book handoff
+  // from AvailabilityPage: open the matching venue's booking modal
+  // pre-filled with the clicked date/time. Consumes location.state via
+  // navigate(..., { replace: true }) so it doesn't re-fire on refresh/back.
+  useEffect(() => {
+    const incoming = location.state?.bookVenueId ? location.state : null;
+    if (!incoming || venues.length === 0) return;
+
+    const matchedVenue = venues.find((v) => v.id === incoming.bookVenueId);
+    if (matchedVenue) {
+      setPrefill({ date: incoming.date, startTime: incoming.startTime, endTime: incoming.endTime });
+      setShowVenueBookingsModal(matchedVenue);
+    }
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [venues]);
+
   const handleSearch = (e) => {
     e.preventDefault();
     loadVenues();
   };
 
   const openVenueBookingsModal = (venue) => {
+    setPrefill(null);
     setShowVenueBookingsModal(venue);
   };
 
@@ -135,7 +159,16 @@ export default function SearchPage() {
           </div>
         )}
 
-        <VenueBookingsModal venue={showVenueBookingsModal} onClose={() => setShowVenueBookingsModal(null)} />
+        <VenueBookingsModal
+          venue={showVenueBookingsModal}
+          onClose={() => {
+            setShowVenueBookingsModal(null);
+            setPrefill(null);
+          }}
+          initialDate={prefill?.date}
+          initialStartTime={prefill?.startTime}
+          initialEndTime={prefill?.endTime}
+        />
       </div>
     </Layout>
   );
