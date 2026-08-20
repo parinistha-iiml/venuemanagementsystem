@@ -230,6 +230,26 @@ export async function submitApprovalDecision(bookingId, decision, comment) {
   });
 }
 
+// ── Venue blocks (block-off periods for class/cleaning/etc) ──
+// Accessible to ADMIN and to the last-tier approver for the venue's chain
+// (server-enforced in requireVenueBlockAccess).
+export async function fetchVenueBlocks(venueId) {
+  return request(`${API_BASE}/admin/venues/${venueId}/blocks`);
+}
+
+export async function createVenueBlock(venueId, data) {
+  return request(`${API_BASE}/admin/venues/${venueId}/blocks`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function removeVenueBlock(blockId) {
+  return request(`${API_BASE}/admin/blocks/${blockId}`, {
+    method: "DELETE",
+  });
+}
+
 // ── Admin ──
 export async function fetchUsers() {
   return request(`${API_BASE}/admin/users`);

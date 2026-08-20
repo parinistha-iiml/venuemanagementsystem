@@ -1,5 +1,5 @@
 import prisma from "../lib/prisma.js";
-import { activeBookingOverlapFilter } from "../lib/venueHelpers.js";
+import { activeBookingOverlapFilter, isLastTierApproverForSteps } from "../lib/venueHelpers.js";
 import { timeslotsOverlap, formatPublicAvailabilitySlot } from "../lib/bookingHelpers.js";
 
 /**
@@ -70,6 +70,12 @@ export async function getAllVenues(req, res, next) {
       });
     }
 
+    // Block Venue page (new feature) — lets the client filter to venues the
+    // signed-in user may actually block, without re-deriving tier logic
+    // client-side. ADMIN can block any venue; an APPROVER only the venue(s)
+    // where they're the last-tier approver. Computed here (not trusted from
+    // the client) — the real guarantee is still requireVenueBlockAccess on
+    // the block-creation route itself.
     const result = matchingVenues.map((venue) => {
       const dto = {
         id: venue.id,
@@ -91,6 +97,12 @@ export async function getAllVenues(req, res, next) {
           recurring: b.recurring,
           reason: b.reason,
         })),
+        // Block Venue page (new feature) — lets the client filter to venues
+        // the signed-in user may actually block, without re-deriving tier
+        // logic client-side. Computed here (not trusted from the client) —
+        // the real guarantee is still requireVenueBlockAccess on the
+        // block-creation route itself.
+        canBlock: isLastTierApproverForSteps(venue.approvalChain?.steps, req.user),
       };
 
       if (availabilityWindow) {

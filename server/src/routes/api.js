@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate, requireAdmin } from "../middleware/authMiddleware.js";
+import { authenticate, requireAdmin, requireVenueBlockAccess } from "../middleware/authMiddleware.js";
 import { requireCronSecret } from "../middleware/cronAuth.js";
 
 import * as bookingController from "../controllers/bookingController.js";
@@ -17,16 +17,22 @@ const router = Router();
 // ==========================================
 // ADMIN CONSOLE (US-A4 / US-A5)
 // ==========================================
+router.get(
+  "/admin/venues/:id/blocks",
+  authenticate,
+  requireVenueBlockAccess,
+  adminController.listVenueBlocks
+);
 router.post(
   "/admin/venues/:id/blocks",
   authenticate,
-  requireAdmin,
+  requireVenueBlockAccess,
   adminController.createVenueBlock
 );
 router.delete(
   "/admin/blocks/:blockId",
   authenticate,
-  requireAdmin,
+  requireVenueBlockAccess,
   adminController.removeVenueBlock
 );
 router.get(

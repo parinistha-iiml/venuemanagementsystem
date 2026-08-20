@@ -2,6 +2,44 @@ import prisma from "../lib/prisma.js";
 //import { Role } from "../../../shared/index.js";
 
 /**
+ * GET /api/admin/venues/:id/blocks — list blackout blocks for a venue.
+ * Access gated by requireVenueBlockAccess (Admin, or the venue's last-tier
+ * approver) so the Block Venue page can show existing blocks before adding
+ * a new one.
+ */
+export async function listVenueBlocks(req, res, next) {
+  try {
+    const { id: venueId } = req.params;
+
+    const venue = await prisma.venue.findUnique({ where: { id: venueId } });
+    if (!venue) {
+      return res.status(404).json({ error: "Venue not found." });
+    }
+
+    const blocks = await prisma.venueBlock.findMany({
+      where: { venueId },
+      include: { createdByUser: { select: { id: true, name: true } } },
+      orderBy: { startAt: "asc" },
+    });
+
+    return res.json({
+      blocks: blocks.map((b) => ({
+        id: b.id,
+        venueId: b.venueId,
+        startAt: b.startAt,
+        endAt: b.endAt,
+        recurring: b.recurring,
+        reason: b.reason,
+        createdBy: b.createdByUser,
+        createdAt: b.createdAt,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
  * POST /api/admin/venues/:id/blocks — create venue blackout (US-A4).
  */
 export async function createVenueBlock(req, res, next) {

@@ -13,10 +13,12 @@ const NAV_ITEMS = {
   ],
   APPROVER: [
     { to: "/approvals", label: "Approvals", icon: "✅" },
+    { to: "/block-venue", label: "Block Venue", icon: "🚫" },
     { to: "/notifications", label: "Notifications", icon: "🔔" },
   ],
   ADMIN: [
     { to: "/admin/venues", label: "Customize Venues", icon: "🏢" },
+    { to: "/block-venue", label: "Block Venue", icon: "🚫" },
     { to: "/admin", label: "Admin", icon: "⚙️" },
     { to: "/admin/users", label: "Users", icon: "👥" },
   ],
