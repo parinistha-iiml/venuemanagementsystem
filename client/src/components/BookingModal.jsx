@@ -109,6 +109,14 @@ export default function BookingModal({
     return proposedStart.getTime() < Date.now();
   })();
 
+  // All fields must be filled before Submit Request is enabled — same
+  // pattern as DashboardPage's modify-booking form (isFormIncomplete).
+  const isFormIncomplete =
+    !bookingForm.purpose.trim() ||
+    !bookingForm.date ||
+    !bookingForm.startTime ||
+    !bookingForm.endTime;
+
   // US-C8 — the venue's approval chain can require bookings be submitted a
   // minimum number of hours before the event, so there's time to approve
   // them. Same "compute from the form, null when not applicable" pattern
@@ -271,7 +279,6 @@ export default function BookingModal({
 
             <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
               <p className="text-amber-200/80 text-xs">
-                This venue requires bookings at least {insufficientNotice} hour{insufficientNotice === 1 ? "" : "s"} in advance, so there's time for approval.
                 ⚠️ Changing date, time, or venue after submission will re-trigger the approval process.
               </p>
             </div>
@@ -284,7 +291,7 @@ export default function BookingModal({
                 type="submit"
                 id="submit-booking-btn"
                 loading={submitting}
-                disabled={isPastStart || !!conflictingSlot || insufficientNotice != null}
+                disabled={isFormIncomplete || isPastStart || !!conflictingSlot || insufficientNotice != null}
                 className="flex-1"
               >
                 Submit Request

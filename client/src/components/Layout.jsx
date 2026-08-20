@@ -3,10 +3,10 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Badge } from "./ui/Badge.jsx";
 import NotificationBell from "./NotificationBell.jsx";
-import ChatWidget from "./ChatWidget.jsx";
 
 const NAV_ITEMS = {
   BOOKER: [
+    { to: "/home", label: "Home", icon: "🏠" },
     { to: "/dashboard", label: "My Bookings", icon: "📋" },
     { to: "/my-availability", label: "Availability", icon: "🗓" },
     { to: "/search", label: "Search Venues", icon: "🔍" },
@@ -195,7 +195,6 @@ export default function Layout({ children }) {
         {/* Main content */}
         <main className="flex-1 p-4 md:p-8 overflow-x-hidden">{children}</main>
       </div>
-      {user?.role === "BOOKER" && <ChatWidget />}
     </div>
   );
 }

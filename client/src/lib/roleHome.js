@@ -7,6 +7,6 @@ export function getRoleHome(role) {
       return "/approvals";
     case "BOOKER":
     default:
-      return "/dashboard";
+      return "/home";
   }
 }

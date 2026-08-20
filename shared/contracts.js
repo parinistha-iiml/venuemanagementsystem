@@ -116,6 +116,21 @@ export const contracts = Object.freeze({
     count: "number",
   },
 
+  // Response of POST /chat/message — the AI booking-assistant prototype
+  // (chatController.js). Read-only by design: the model can only search
+  // venues via a tool call, never create a booking itself — see the
+  // comment atop chatController.js. searchWindow echoes back the
+  // startAt/endAt the model's most recent search_venues call used (null if
+  // the search had no time window), so the Home page's chat can offer a
+  // "Book" action on a result with a concrete slot to prefill — the
+  // booking itself still always goes through the normal
+  // BookingModal/createBooking flow, never straight from chat.
+  ChatMessageResponse: {
+    reply: "string",
+    venues: "VenueSearchResultDTO[] | null",
+    searchWindow: "{ startAt: datetime, endAt: datetime } | null",
+  },
+
   DelegationRequest: {
     delegateId: "string",
     startAt: "datetime",

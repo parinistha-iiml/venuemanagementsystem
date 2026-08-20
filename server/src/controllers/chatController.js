@@ -123,6 +123,7 @@ export async function sendChatMessage(req, res, next) {
     ];
 
     let lastVenues = null;
+    let lastSearchWindow = null; // { startAt, endAt } ISO strings from the most recent search_venues call that included a time window — lets the client show a "Book" action with a concrete slot to prefill, without ever letting the model book directly.
 
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
       const content = await generateContent({
@@ -135,7 +136,7 @@ export async function sendChatMessage(req, res, next) {
 
       if (!functionCallPart) {
         const text = content.parts?.map((p) => p.text).filter(Boolean).join("\n") || "";
-        return res.json({ reply: text, venues: lastVenues });
+        return res.json({ reply: text, venues: lastVenues, searchWindow: lastSearchWindow });
       }
 
       const { name, args } = functionCallPart.functionCall;
@@ -143,6 +144,8 @@ export async function sendChatMessage(req, res, next) {
       if (name === "search_venues") {
         toolResult = await executeSearchVenues(args);
         lastVenues = toolResult;
+        lastSearchWindow =
+          args?.startAt && args?.endAt ? { startAt: args.startAt, endAt: args.endAt } : null;
       } else {
         toolResult = { error: `Unknown tool: ${name}` };
       }
@@ -157,6 +160,7 @@ export async function sendChatMessage(req, res, next) {
     return res.json({
       reply: "I found some options but I'm having trouble summarizing them -- see the list below.",
       venues: lastVenues,
+      searchWindow: lastSearchWindow,
     });
   } catch (err) {
     next(err);
