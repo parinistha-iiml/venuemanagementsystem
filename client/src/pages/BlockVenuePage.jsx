@@ -6,11 +6,65 @@
 // aren't shown venues they'd get a 403 trying to block.
 import { useState, useEffect } from "react";
 import { fetchVenues, fetchVenueBlocks, createVenueBlock, removeVenueBlock } from "../lib/apiClient.js";
+import { nowDateTimeLocalStr } from "../lib/dateUtils.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Layout from "../components/Layout.jsx";
 import { Button, Card, Modal, Spinner } from "../components/ui/index.js";
 
-const EMPTY_FORM = { startAt: "", endAt: "", recurring: false, reason: "" };
+const EMPTY_FORM = {
+  startAt: "",
+  endAt: "",
+  reason: "",
+  recurring: false,
+  // Teams-style weekly recurrence: which weekdays repeat (0=Sun..6=Sat) and
+  // the last date to repeat through (inclusive). The first occurrence's own
+  // date/time (startAt/endAt above) anchors the series; every later
+  // occurrence reuses that same time-of-day on each checked weekday.
+  recurDays: [],
+  recurUntil: "",
+};
+
+const WEEKDAY_LABELS = [
+  { value: 0, short: "S", label: "Sunday" },
+  { value: 1, short: "M", label: "Monday" },
+  { value: 2, short: "T", label: "Tuesday" },
+  { value: 3, short: "W", label: "Wednesday" },
+  { value: 4, short: "T", label: "Thursday" },
+  { value: 5, short: "F", label: "Friday" },
+  { value: 6, short: "S", label: "Saturday" },
+];
+
+/**
+ * Expands a recurring block into one concrete {startAt, endAt} Date pair per
+ * occurrence — every checked weekday, from the first occurrence's own date
+ * through recurUntil inclusive. No schema change for recurrence rules: each
+ * occurrence becomes its own venue_blocks row (see createVenueBlock loop in
+ * handleSubmit), same as a one-off block, just several of them.
+ */
+function expandOccurrences(firstStart, firstEnd, recurDays, recurUntil) {
+  const durationMs = firstEnd.getTime() - firstStart.getTime();
+  const untilDayEnd = new Date(recurUntil);
+  untilDayEnd.setHours(23, 59, 59, 999);
+
+  const occurrences = [];
+  const cursor = new Date(firstStart);
+  cursor.setHours(0, 0, 0, 0);
+
+  while (cursor.getTime() <= untilDayEnd.getTime()) {
+    if (recurDays.includes(cursor.getDay())) {
+      const occStart = new Date(cursor);
+      occStart.setHours(firstStart.getHours(), firstStart.getMinutes(), 0, 0);
+      // Never generate an occurrence before the series' own first start —
+      // e.g. if the first checked weekday this week falls before the
+      // chosen start date.
+      if (occStart.getTime() >= firstStart.getTime()) {
+        occurrences.push({ startAt: occStart, endAt: new Date(occStart.getTime() + durationMs) });
+      }
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return occurrences;
+}
 
 export default function BlockVenuePage() {
   const { user } = useAuth();
@@ -89,19 +143,53 @@ export default function BlockVenuePage() {
       return;
     }
 
+    let occurrences = [{ startAt: start, endAt: end }];
+    if (form.recurring) {
+      if (form.recurDays.length === 0) {
+        setFormError("Pick at least one day of the week to repeat on.");
+        return;
+      }
+      if (!form.recurUntil) {
+        setFormError("Pick an end date for the recurrence.");
+        return;
+      }
+      const until = new Date(form.recurUntil);
+      if (Number.isNaN(until.getTime()) || until < start) {
+        setFormError("Recurrence end date must be on or after the start date.");
+        return;
+      }
+      occurrences = expandOccurrences(start, end, form.recurDays, form.recurUntil);
+      if (occurrences.length === 0) {
+        setFormError("No occurrences fall between the start date and the recurrence end date for the days picked.");
+        return;
+      }
+    }
+
     setSubmitting(true);
+    let created = 0;
     try {
-      await createVenueBlock(selectedVenueId, {
-        startAt: start.toISOString(),
-        endAt: end.toISOString(),
-        recurring: form.recurring,
-        reason: form.reason.trim(),
-      });
+      // Sequential, not Promise.all — so if one occurrence fails partway
+      // through (e.g. a conflict on just one date), the error message can
+      // say exactly how many succeeded rather than an all-or-nothing result.
+      for (const occ of occurrences) {
+        await createVenueBlock(selectedVenueId, {
+          startAt: occ.startAt.toISOString(),
+          endAt: occ.endAt.toISOString(),
+          recurring: form.recurring,
+          reason: form.reason.trim(),
+        });
+        created += 1;
+      }
       setShowForm(false);
       setForm(EMPTY_FORM);
       loadBlocks(selectedVenueId);
     } catch (err) {
-      setFormError(err.message);
+      setFormError(
+        occurrences.length > 1
+          ? `Created ${created} of ${occurrences.length} occurrences before hitting an error: ${err.message}`
+          : err.message
+      );
+      if (created > 0) loadBlocks(selectedVenueId);
     } finally {
       setSubmitting(false);
     }
@@ -249,6 +337,7 @@ export default function BlockVenuePage() {
                   type="datetime-local"
                   value={form.startAt}
                   onChange={(e) => setForm({ ...form, startAt: e.target.value })}
+                  min={nowDateTimeLocalStr()}
                   className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   required
                 />
@@ -262,6 +351,7 @@ export default function BlockVenuePage() {
                   type="datetime-local"
                   value={form.endAt}
                   onChange={(e) => setForm({ ...form, endAt: e.target.value })}
+                  min={form.startAt || nowDateTimeLocalStr()}
                   className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   required
                 />
@@ -285,11 +375,91 @@ export default function BlockVenuePage() {
               <input
                 type="checkbox"
                 checked={form.recurring}
-                onChange={(e) => setForm({ ...form, recurring: e.target.checked })}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    recurring: e.target.checked,
+                    // Reset the sub-fields on toggle-off so a leftover
+                    // selection doesn't silently carry into a later
+                    // one-off block if the person re-checks it.
+                    recurDays: e.target.checked ? form.recurDays : [],
+                    recurUntil: e.target.checked ? form.recurUntil : "",
+                  })
+                }
                 className="rounded border-white/20 bg-white/10"
               />
               Recurring block
             </label>
+
+            {form.recurring && (
+              <div className="pl-1 space-y-3 border-l-2 border-white/10 ml-1">
+                <div>
+                  <p className="text-sm text-blue-100 mb-2">Repeat on</p>
+                  <div className="flex gap-1.5">
+                    {WEEKDAY_LABELS.map((wd) => {
+                      const checked = form.recurDays.includes(wd.value);
+                      return (
+                        <button
+                          key={wd.value}
+                          type="button"
+                          aria-pressed={checked}
+                          aria-label={wd.label}
+                          title={wd.label}
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              recurDays: checked
+                                ? form.recurDays.filter((d) => d !== wd.value)
+                                : [...form.recurDays, wd.value].sort(),
+                            })
+                          }
+                          className={`w-8 h-8 rounded-full text-xs font-medium transition ${
+                            checked
+                              ? "bg-neon-primary text-neon-primary-foreground"
+                              : "bg-white/10 text-blue-200/70 hover:bg-white/20"
+                          }`}
+                        >
+                          {wd.short}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="block-recur-until" className="block text-sm text-blue-100 mb-1">
+                    Repeat until
+                  </label>
+                  <input
+                    id="block-recur-until"
+                    type="date"
+                    value={form.recurUntil}
+                    onChange={(e) => setForm({ ...form, recurUntil: e.target.value })}
+                    min={form.startAt ? form.startAt.slice(0, 10) : nowDateTimeLocalStr().slice(0, 10)}
+                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    required={form.recurring}
+                  />
+                </div>
+                <p className="text-blue-300/40 text-xs">
+                  Each occurrence uses the same {form.startAt && form.endAt
+                    ? `${new Date(form.startAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}–${new Date(form.endAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}`
+                    : "start/end"} time as above and creates one block per matching day.
+                </p>
+              </div>
+            )}
+            {form.recurring && form.recurDays.length > 0 && form.recurUntil && form.startAt && form.endAt && (() => {
+              const previewStart = new Date(form.startAt);
+              const previewEnd = new Date(form.endAt);
+              if (Number.isNaN(previewStart.getTime()) || Number.isNaN(previewEnd.getTime()) || previewEnd <= previewStart) {
+                return null;
+              }
+              const count = expandOccurrences(previewStart, previewEnd, form.recurDays, form.recurUntil).length;
+              return (
+                <p className="text-blue-300/60 text-xs">
+                  This will create {count} block{count === 1 ? "" : "s"}.
+                </p>
+              );
+            })()}
+
             <div className="flex gap-3 pt-2">
               <Button
                 type="button"
@@ -304,7 +474,7 @@ export default function BlockVenuePage() {
                 Cancel
               </Button>
               <Button type="submit" loading={submitting} className="flex-1">
-                Add Block
+                Add Block{form.recurring ? "s" : ""}
               </Button>
             </div>
           </form>

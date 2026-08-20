@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { fetchMyBookings, cancelBooking, modifyBooking, fetchVenueAvailability } from "../lib/apiClient.js";
+import { todayDateStr } from "../lib/dateUtils.js";
 import Layout from "../components/Layout.jsx";
 import { Button, Card, Badge, Modal, Spinner } from "../components/ui/index.js";
 
@@ -133,10 +134,24 @@ export default function DashboardPage() {
     !editForm.startTime ||
     !editForm.endTime;
 
+  // Baseline guard so a modified start time can't land in the past. The
+  // date input's min= keeps whole past days out of the picker; this catches
+  // the same-day case min= alone can't (today's date with an earlier time).
+  const isPastStart = (() => {
+    if (!editForm.date || !editForm.startTime) return false;
+    const proposedStart = new Date(`${editForm.date}T${editForm.startTime}`);
+    if (Number.isNaN(proposedStart.getTime())) return false;
+    return proposedStart.getTime() < Date.now();
+  })();
+
   const handleModifySubmit = async (e) => {
     e.preventDefault();
     setEditError("");
 
+    if (isPastStart) {
+      setEditError("Start time is in the past. Please choose a future date/time.");
+      return;
+    }
     if (conflictingSlot) {
       setEditError(
         `This overlaps an existing booking (${fmtSlotTime(conflictingSlot.startAt)}–${fmtSlotTime(conflictingSlot.endAt)}). Please choose a different time.`
@@ -338,6 +353,7 @@ export default function DashboardPage() {
                     type="date"
                     value={editForm.date}
                     onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
+                    min={todayDateStr()}
                     required
                     className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
@@ -383,6 +399,12 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
+                {isPastStart && (
+                  <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200 text-sm">
+                    Start time is in the past. Please choose a future date/time.
+                  </div>
+                )}
+
                 {conflictingSlot && (
                   <div className="p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200 text-sm">
                     This overlaps an existing booking ({fmtSlotTime(conflictingSlot.startAt)}–{fmtSlotTime(conflictingSlot.endAt)}).
@@ -397,7 +419,7 @@ export default function DashboardPage() {
                   <Button
                     type="submit"
                     loading={submittingEdit}
-                    disabled={!!conflictingSlot || isFormIncomplete}
+                    disabled={isPastStart || !!conflictingSlot || isFormIncomplete}
                     className="flex-1"
                   >
                     Save Changes

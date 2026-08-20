@@ -26,3 +26,16 @@ export function acknowledgeNotification(userId, notificationId) {
     // worst case the same notification gets toasted again next load.
   }
 }
+
+// Same as acknowledgeNotification but for several ids in one localStorage
+// write — used by the "close all" action on the notification panel so
+// dismissing everything at once doesn't do one read-modify-write per toast.
+export function acknowledgeNotifications(userId, notificationIds) {
+  const ids = getAcknowledgedIds(userId);
+  for (const id of notificationIds) ids.add(id);
+  try {
+    localStorage.setItem(keyFor(userId), JSON.stringify([...ids]));
+  } catch {
+    // See acknowledgeNotification above.
+  }
+}

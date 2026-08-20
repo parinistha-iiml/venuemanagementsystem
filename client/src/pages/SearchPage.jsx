@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchVenues } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
-import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
+import BookingModal from "../components/BookingModal.jsx";
 import { Button, Card, Spinner } from "../components/ui/index.js";
 
 export default function SearchPage() {
@@ -12,7 +12,7 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState({ type: "", minCapacity: "", attributes: "" });
-  const [showVenueBookingsModal, setShowVenueBookingsModal] = useState(null);
+  const [showBookingModal, setShowBookingModal] = useState(null);
   // Prefill carried over from AvailabilityPage's double-click-a-slot flow
   // (navigate("/search", { state: { bookVenueId, date, startTime, endTime } })).
   const [prefill, setPrefill] = useState(null);
@@ -49,7 +49,7 @@ export default function SearchPage() {
     const matchedVenue = venues.find((v) => v.id === incoming.bookVenueId);
     if (matchedVenue) {
       setPrefill({ date: incoming.date, startTime: incoming.startTime, endTime: incoming.endTime });
-      setShowVenueBookingsModal(matchedVenue);
+      setShowBookingModal(matchedVenue);
     }
     navigate(location.pathname, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,9 +60,9 @@ export default function SearchPage() {
     loadVenues();
   };
 
-  const openVenueBookingsModal = (venue) => {
+  const openBookingModal = (venue) => {
     setPrefill(null);
-    setShowVenueBookingsModal(venue);
+    setShowBookingModal(venue);
   };
 
   return (
@@ -149,7 +149,7 @@ export default function SearchPage() {
                   )}
                 </div>
                 <Button
-                  onClick={() => openVenueBookingsModal(venue)}
+                  onClick={() => openBookingModal(venue)}
                   className="w-full mt-4"
                 >
                   Book Now
@@ -159,10 +159,10 @@ export default function SearchPage() {
           </div>
         )}
 
-        <VenueBookingsModal
-          venue={showVenueBookingsModal}
+        <BookingModal
+          venue={showBookingModal}
           onClose={() => {
-            setShowVenueBookingsModal(null);
+            setShowBookingModal(null);
             setPrefill(null);
           }}
           initialDate={prefill?.date}
