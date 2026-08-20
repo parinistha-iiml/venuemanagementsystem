@@ -1,220 +1,142 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { fetchPublicAvailability } from "../lib/apiClient.js";
+import { useState, useEffect } from "react";
+import { fetchVenues } from "../lib/apiClient.js";
+import Layout from "../components/Layout.jsx";
+import BookingModal from "../components/BookingModal.jsx";
 import { Button, Card, Spinner } from "../components/ui/index.js";
-import { PlasmaBackground } from "../components/ui/PlasmaBackground.jsx";
-import WeeklyAvailabilityModal from "../components/WeeklyAvailabilityModal.jsx";
 
-const TYPE_ICONS = {
-  classroom: "🏫",
-  auditorium: "🎭",
-  "seminar-room": "🧑‍🏫",
-  "seminar room": "🧑‍🏫",
-  lab: "🔬",
-  laboratory: "🔬",
-  conference: "💼",
-  "conference-room": "💼",
-  hall: "🏟",
-  courtyard: "🌳",
-  sports: "🏸",
-};
-const DEFAULT_ICON = "🏛";
-
-const CARD_GRADIENTS = [
-  "from-blue-500/40 to-indigo-600/40",
-  "from-purple-500/40 to-pink-600/40",
-  "from-emerald-500/40 to-teal-600/40",
-  "from-amber-500/40 to-orange-600/40",
-  "from-rose-500/40 to-red-600/40",
-  "from-cyan-500/40 to-blue-600/40",
-];
-
-// Deterministic pick so the same venue always gets the same placeholder look,
-// instead of a random one flickering between re-renders.
-function hashString(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
-
-function VenueImagePlaceholder({ type, name }) {
-  const key = type || name || "venue";
-  const gradient = CARD_GRADIENTS[hashString(key) % CARD_GRADIENTS.length];
-  const icon = TYPE_ICONS[(type || "").toLowerCase()] || DEFAULT_ICON;
-  return (
-    <div
-      className={`h-32 w-full bg-gradient-to-br ${gradient} flex items-center justify-center border-y border-white/10`}
-    >
-      <span className="text-5xl drop-shadow-lg" aria-hidden="true">
-        {icon}
-      </span>
-    </div>
-  );
-}
-
-function VenueCard({ venue, onShowAvailability }) {
-  const count = venue.bookings.length;
-  return (
-    <Card hover={false} className="p-0 overflow-hidden flex flex-col">
-      <div className="p-4 pb-2">
-        <p className="text-white font-semibold text-base leading-snug truncate">{venue.name}</p>
-        <p className="text-blue-300/50 text-xs mt-0.5 capitalize truncate">{venue.type || "Venue"}</p>
-      </div>
-
-      <VenueImagePlaceholder type={venue.type} name={venue.name} />
-
-      <div className="p-4 pt-3 flex-1 flex flex-col gap-3">
-        {count === 0 ? (
-          <span className="text-emerald-300/80 text-sm">✓ No bookings in this range</span>
-        ) : (
-          <span className="text-sm text-blue-300 inline-flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
-            {count} booking{count === 1 ? "" : "s"} upcoming
-          </span>
-        )}
-        <Button variant="outline" size="sm" onClick={() => onShowAvailability(venue)} className="w-full">
-          See availability
-        </Button>
-      </div>
-    </Card>
-  );
-}
-
-export default function PublicBoardPage() {
-  const [slots, setSlots] = useState([]);
-  const [loading, setLoading] = useState(false);
+export default function SearchPage() {
+  const [venues, setVenues] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeVenue, setActiveVenue] = useState(null); // venue object shown in the modal, or null
+  const [filters, setFilters] = useState({ type: "", minCapacity: "", attributes: "" });
+  const [showBookingModal, setShowBookingModal] = useState(null);
 
-  const today = new Date().toISOString().slice(0, 10);
-  const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState(nextWeek);
-
-  const load = async () => {
+  const loadVenues = async () => {
     try {
       setLoading(true);
       setError("");
-      const startIso = startDate ? new Date(startDate).toISOString() : undefined;
-      const endIso = endDate ? new Date(`${endDate}T23:59:59`).toISOString() : undefined;
-      const data = await fetchPublicAvailability(startIso, endIso);
-      setSlots(data || []);
+      const data = await fetchVenues(filters);
+      // GET /api/venues wraps its payload as { venues: [...] }; guard against
+      // any other shape so this never silently ends up as a non-array.
+      const venuesList = Array.isArray(data) ? data : data?.venues;
+      setVenues(Array.isArray(venuesList) ? venuesList : []);
     } catch (err) {
-      setError(err.message || "Failed to load availability data");
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    loadVenues();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Flat per-slot API response -> one card per venue, with its busy slots
-  // collapsed into a bookings list.
-  const venues = useMemo(() => {
-    const byId = new Map();
-    for (const s of slots) {
-      if (!byId.has(s.venueId)) {
-        byId.set(s.venueId, {
-          id: s.venueId,
-          name: s.venueName || s.venueId,
-          type: s.venueType,
-          bookings: [],
-        });
-      }
-      if (s.busy) {
-        byId.get(s.venueId).bookings.push(s.timeslot);
-      }
-    }
-    return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [slots]);
+  const handleSearch = (e) => {
+    e.preventDefault();
+    loadVenues();
+  };
 
-  // Keep the open modal's data in sync if the underlying slots reload.
-  const activeVenueData = activeVenue ? venues.find((v) => v.id === activeVenue.id) : null;
-
-  // WeeklyAvailabilityModal expects fetchSlots(venueId, startAt, endAt); the
-  // public API's own arg order is (startAt, endAt, venueId) — adapt here
-  // rather than changing the public client function's signature everywhere
-  // else it's used.
-  const fetchWeekSlots = useCallback(
-    (venueId, weekStartIso, weekEndIso) => fetchPublicAvailability(weekStartIso, weekEndIso, venueId),
-    []
-  );
+  const openBookingModal = (venue) => {
+    setShowBookingModal(venue);
+  };
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 md:p-8">
-      <div className="fixed inset-0 -z-10">
-        <PlasmaBackground />
-      </div>
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl mb-3 shadow-lg">
-            <span className="text-white text-xl">🏛</span>
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Venue Availability</h1>
-          <p className="text-blue-200/60">IIM Lucknow Campus &middot; Public Board</p>
-        </div>
+    <Layout>
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold text-white">Search Venues</h1>
 
-        <Card hover={false} className="flex flex-wrap gap-4 items-end justify-center sm:justify-start">
-          <div>
-            <label htmlFor="pub-start" className="block text-sm text-blue-200/60 mb-1">From Date</label>
-            <input
-              id="pub-start"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-            />
-          </div>
-          <div>
-            <label htmlFor="pub-end" className="block text-sm text-blue-200/60 mb-1">To Date</label>
-            <input
-              id="pub-end"
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-            />
-          </div>
-          <Button onClick={() => load()} id="pub-search-btn" className="px-6">
-            Check Availability
-          </Button>
+        {/* Filter form */}
+        <Card hover={false}>
+          <form onSubmit={handleSearch} id="search-form">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label htmlFor="filter-type" className="block text-sm text-blue-200/60 mb-1">Type</label>
+                <input
+                  id="filter-type"
+                  type="text"
+                  value={filters.type}
+                  onChange={(e) => setFilters({ ...filters, type: e.target.value })}
+                  placeholder="e.g. Class (matches Classroom)"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                />
+              </div>
+              <div>
+                <label htmlFor="filter-capacity" className="block text-sm text-blue-200/60 mb-1">Min Capacity</label>
+                <input
+                  id="filter-capacity"
+                  type="number"
+                  value={filters.minCapacity}
+                  onChange={(e) => setFilters({ ...filters, minCapacity: e.target.value })}
+                  placeholder="e.g. 50"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                />
+              </div>
+              <div>
+                <label htmlFor="filter-attributes" className="block text-sm text-blue-200/60 mb-1">Attributes</label>
+                <input
+                  id="filter-attributes"
+                  type="text"
+                  value={filters.attributes}
+                  onChange={(e) => setFilters({ ...filters, attributes: e.target.value })}
+                  placeholder="projector, audio"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                />
+              </div>
+              <div className="flex items-end">
+                <Button type="submit" id="search-btn" className="w-full">
+                  Search
+                </Button>
+              </div>
+            </div>
+          </form>
         </Card>
 
         {error && (
-          <div className="p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200 text-center">{error}</div>
+          <div className="p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-red-200">{error}</div>
         )}
 
-        {loading && <Spinner label="Checking venue availability…" />}
+        {loading && <Spinner label="Loading venues…" />}
 
         {!loading && venues.length === 0 && !error && (
           <Card className="text-center py-16">
-            <p className="text-blue-200/60">No availability records found for this date range</p>
+            <p className="text-blue-200/60 text-lg">No venues match your filters</p>
+            <p className="text-blue-300/40 text-sm mt-2">Try adjusting your search criteria</p>
           </Card>
         )}
 
         {!loading && venues.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {venues.map((venue) => (
-              <VenueCard key={venue.id} venue={venue} onShowAvailability={setActiveVenue} />
+              <Card key={venue.id} className="flex flex-col justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-2">{venue.name}</h3>
+                  <p className="text-blue-200/60 text-sm mb-1">📍 {venue.location}</p>
+                  <p className="text-blue-200/60 text-sm mb-1">👥 Capacity: {venue.capacity}</p>
+                  <p className="text-blue-200/60 text-sm mb-3">🏷 {venue.type}</p>
+                  {venue.attributes?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {venue.attributes.map((attr) => (
+                        <span key={attr} className="px-2 py-0.5 text-xs bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/30">
+                          {attr}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <Button
+                  onClick={() => openBookingModal(venue)}
+                  className="w-full mt-4"
+                >
+                  Book Now
+                </Button>
+              </Card>
             ))}
           </div>
         )}
 
-        <div className="text-center pt-4">
-          <a href="/login" className="text-blue-300/80 hover:text-blue-200 text-sm font-medium transition">
-            Sign in to submit a booking request →
-          </a>
-        </div>
+        <BookingModal venue={showBookingModal} onClose={() => setShowBookingModal(null)} />
       </div>
-
-      <WeeklyAvailabilityModal
-        venue={activeVenueData}
-        onClose={() => setActiveVenue(null)}
-        fetchSlots={fetchWeekSlots}
-        showSignInPrompt
-      />
-    </div>
+    </Layout>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Badge } from "./ui/Badge.jsx";
@@ -29,6 +29,8 @@ export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
   const navItems = NAV_ITEMS[user?.role] || NAV_ITEMS.BOOKER;
   const showBell = user?.role === "BOOKER" || user?.role === "APPROVER";
 
@@ -36,6 +38,19 @@ export default function Layout({ children }) {
     logout();
     navigate("/login");
   };
+
+  // Close the profile dropdown on an outside click, same convention as the
+  // mobile drawer's overlay-click-to-close above.
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const handleClickOutside = (e) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [profileMenuOpen]);
 
   return (
     <div className="min-h-screen bg-neon-background flex flex-col md:flex-row">
@@ -138,8 +153,40 @@ export default function Layout({ children }) {
                 )}
               </div>
               {showBell && <NotificationBell />}
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-neon-primary to-neon-secondary flex items-center justify-center text-neon-background text-sm font-bold shadow-md shrink-0">
-                {user?.name?.charAt(0) || "?"}
+              <div className="relative" ref={profileMenuRef}>
+                <button
+                  onClick={() => setProfileMenuOpen((open) => !open)}
+                  aria-label="Account menu"
+                  aria-haspopup="true"
+                  aria-expanded={profileMenuOpen}
+                  className="w-9 h-9 rounded-full bg-gradient-to-br from-neon-primary to-neon-secondary flex items-center justify-center text-neon-background text-sm font-bold shadow-md shrink-0 hover:brightness-110 transition"
+                >
+                  {user?.name?.charAt(0) || "?"}
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-neon-border bg-neon-card/95 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                    <div className="p-3 border-b border-neon-border">
+                      <p className="text-white text-sm font-medium truncate">{user?.name}</p>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Badge status={user?.role} className="text-[10px] py-0 px-1.5" />
+                        {user?.approverTier && (
+                          <span className="text-[10px] text-zinc-500 font-mono">Tier {user.approverTier}</span>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        handleLogout();
+                      }}
+                      id="top-nav-logout-btn"
+                      className="w-full px-3 py-2.5 text-sm text-red-300/70 hover:text-red-300 hover:bg-red-500/10 transition text-left"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>

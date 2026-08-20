@@ -1,7 +1,7 @@
 // Booker-side availability board (side nav: "Availability"). Same
 // card-grid + Teams-style weekly view as the public board, but
 // authenticated — so double-clicking an open hourly slot opens the real
-// BookingModal prefilled with that date/time, instead of ending in a
+// VenueBookingsModal prefilled with that date/time, instead of ending in a
 // sign-in prompt.
 import { useState, useEffect, useMemo } from "react";
 import { fetchVenues, fetchVenueAvailability } from "../lib/apiClient.js";
@@ -100,7 +100,7 @@ export default function AvailabilityPage() {
           onSlotDoubleClick={(clickedStart) => handleSlotDoubleClick(activeVenue, clickedStart)}
         />
 
-        <BookingModal
+        <VenueBookingsModal
           venue={bookingPrefill?.venue}
           onClose={() => setBookingPrefill(null)}
           initialDate={bookingPrefill?.date}
