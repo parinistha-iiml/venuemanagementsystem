@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { fetchVenues } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
-import BookingModal from "../components/BookingModal.jsx";
+import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
 import { Button, Card, Spinner } from "../components/ui/index.js";
 
 export default function SearchPage() {
@@ -9,7 +9,7 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState({ type: "", minCapacity: "", attributes: "" });
-  const [showBookingModal, setShowBookingModal] = useState(null);
+  const [showVenueBookingsModal, setShowVenueBookingsModal] = useState(null);
 
   const loadVenues = async () => {
     try {
@@ -37,8 +37,8 @@ export default function SearchPage() {
     loadVenues();
   };
 
-  const openBookingModal = (venue) => {
-    setShowBookingModal(venue);
+  const openVenueBookingsModal = (venue) => {
+    setShowVenueBookingsModal(venue);
   };
 
   return (
@@ -125,7 +125,7 @@ export default function SearchPage() {
                   )}
                 </div>
                 <Button
-                  onClick={() => openBookingModal(venue)}
+                  onClick={() => openVenueBookingsModal(venue)}
                   className="w-full mt-4"
                 >
                   Book Now
@@ -135,7 +135,7 @@ export default function SearchPage() {
           </div>
         )}
 
-        <BookingModal venue={showBookingModal} onClose={() => setShowBookingModal(null)} />
+        <VenueBookingsModal venue={showVenueBookingsModal} onClose={() => setShowVenueBookingsModal(null)} />
       </div>
     </Layout>
   );
