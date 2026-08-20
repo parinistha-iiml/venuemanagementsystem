@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from "react";
 import { fetchVenues, fetchVenueAvailability } from "../lib/apiClient.js";
 import Layout from "../components/Layout.jsx";
 import WeeklyAvailabilityModal from "../components/WeeklyAvailabilityModal.jsx";
-import BookingModal from "../components/BookingModal.jsx";
+import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
 import { Button, Card, Spinner } from "../components/ui/index.js";
 
 export default function AvailabilityPage() {
