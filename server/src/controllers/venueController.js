@@ -206,7 +206,7 @@ export async function getVenueAvailability(req, res, next) {
       ]);
     }
  
-    const slots = bookings.map(formatPublicAvailabilitySlot);
+    const slots = bookings.map((b) => ({ ...formatPublicAvailabilitySlot(b), kind: "booking" }));
  
     for (const block of blocks) {
       if (timeslotsOverlap(start, end, block.startAt, block.endAt)) {
@@ -214,6 +214,7 @@ export async function getVenueAvailability(req, res, next) {
           venueId: block.venueId,
           timeslot: { startAt: block.startAt, endAt: block.endAt },
           busy: true,
+          kind: "block",
         });
       }
     }

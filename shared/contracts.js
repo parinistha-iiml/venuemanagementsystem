@@ -59,6 +59,7 @@ export const contracts = Object.freeze({
     venueId: "string",
     timeslot: "{ startAt: datetime, endAt: datetime }",
     busy: "boolean",
+    kind: "'booking' | 'block' | undefined — only present when busy is true; distinguishes an active reservation from an admin/approver blackout so the UI can render them differently. Still no booker identity, purpose, or approval detail.",
   },
 
   ApprovalDecisionRequest: {

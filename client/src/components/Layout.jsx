@@ -8,6 +8,7 @@ import ChatWidget from "./ChatWidget.jsx";
 const NAV_ITEMS = {
   BOOKER: [
     { to: "/dashboard", label: "My Bookings", icon: "📋" },
+    { to: "/my-availability", label: "Availability", icon: "🗓" },
     { to: "/search", label: "Search Venues", icon: "🔍" },
     { to: "/notifications", label: "Notifications", icon: "🔔" },
   ],

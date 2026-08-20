@@ -62,6 +62,7 @@ export async function getPublicAvailability(req, res, next) {
           venueName: venueMap.get(booking.venueId) || booking.venueId,
           timeslot: { startAt: booking.startAt, endAt: booking.endAt },
           busy: true,
+          kind: "booking",
         });
       }
 
@@ -72,6 +73,7 @@ export async function getPublicAvailability(req, res, next) {
             venueName: venueMap.get(block.venueId) || block.venueId,
             timeslot: { startAt: block.startAt, endAt: block.endAt },
             busy: true,
+            kind: "block",
           });
         }
       }

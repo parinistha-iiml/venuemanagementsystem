@@ -10,6 +10,7 @@ import AdminVenuesPage from "./pages/AdminVenuesPage.jsx";
 import AdminOverviewPage from "./pages/AdminOverviewPage.jsx";
 import MyNotificationsPage from "./pages/MyNotificationsPage.jsx";
 import BlockVenuePage from "./pages/BlockVenuePage.jsx";
+import AvailabilityPage from "./pages/AvailabilityPage.jsx";
 import { getRoleHome } from "./lib/roleHome.js";
 import { Spinner } from "./components/ui/Spinner.jsx";
 
@@ -38,6 +39,7 @@ export default function App() {
 
       {/* Protected */}
       <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+      <Route path="/my-availability" element={<ProtectedRoute roles={["BOOKER"]}><AvailabilityPage /></ProtectedRoute>} />
       <Route path="/search" element={<ProtectedRoute><SearchPage /></ProtectedRoute>} />
       <Route path="/approvals" element={<ProtectedRoute roles={["APPROVER", "ADMIN"]}><ApprovalsPage /></ProtectedRoute>} />
       <Route path="/block-venue" element={<ProtectedRoute roles={["APPROVER", "ADMIN"]}><BlockVenuePage /></ProtectedRoute>} />

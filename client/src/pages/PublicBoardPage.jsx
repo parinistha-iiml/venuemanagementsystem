@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { fetchPublicAvailability } from "../lib/apiClient.js";
 import { Button, Card, Spinner } from "../components/ui/index.js";
 import { PlasmaBackground } from "../components/ui/PlasmaBackground.jsx";
-import VenueBookingsModal from "../components/VenueBookingsModal.jsx";
+import WeeklyAvailabilityModal from "../components/WeeklyAvailabilityModal.jsx";
 
 const TYPE_ICONS = {
   classroom: "🏫",
@@ -51,7 +51,7 @@ function VenueImagePlaceholder({ type, name }) {
   );
 }
 
-function VenueCard({ venue, onShowBookings }) {
+function VenueCard({ venue, onShowAvailability }) {
   const count = venue.bookings.length;
   return (
     <Card hover={false} className="p-0 overflow-hidden flex flex-col">
@@ -62,22 +62,18 @@ function VenueCard({ venue, onShowBookings }) {
 
       <VenueImagePlaceholder type={venue.type} name={venue.name} />
 
-      <div className="p-4 pt-3 flex-1 flex items-center">
+      <div className="p-4 pt-3 flex-1 flex flex-col gap-3">
         {count === 0 ? (
           <span className="text-emerald-300/80 text-sm">✓ No bookings in this range</span>
         ) : (
-          <button
-            type="button"
-            onClick={() => onShowBookings(venue)}
-            className="text-sm text-blue-300 hover:text-white transition inline-flex items-center gap-1.5"
-          >
+          <span className="text-sm text-blue-300 inline-flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
-            <span className="underline decoration-blue-400/40 underline-offset-2">
-              {count} booking{count === 1 ? "" : "s"} upcoming
-            </span>
-            <span aria-hidden="true">→</span>
-          </button>
+            {count} booking{count === 1 ? "" : "s"} upcoming
+          </span>
         )}
+        <Button variant="outline" size="sm" onClick={() => onShowAvailability(venue)} className="w-full">
+          See availability
+        </Button>
       </div>
     </Card>
   );
@@ -137,6 +133,15 @@ export default function PublicBoardPage() {
   // Keep the open modal's data in sync if the underlying slots reload.
   const activeVenueData = activeVenue ? venues.find((v) => v.id === activeVenue.id) : null;
 
+  // WeeklyAvailabilityModal expects fetchSlots(venueId, startAt, endAt); the
+  // public API's own arg order is (startAt, endAt, venueId) — adapt here
+  // rather than changing the public client function's signature everywhere
+  // else it's used.
+  const fetchWeekSlots = useCallback(
+    (venueId, weekStartIso, weekEndIso) => fetchPublicAvailability(weekStartIso, weekEndIso, venueId),
+    []
+  );
+
   return (
     <div className="min-h-screen bg-slate-950 p-4 md:p-8">
       <div className="fixed inset-0 -z-10">
@@ -192,7 +197,7 @@ export default function PublicBoardPage() {
         {!loading && venues.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {venues.map((venue) => (
-              <VenueCard key={venue.id} venue={venue} onShowBookings={setActiveVenue} />
+              <VenueCard key={venue.id} venue={venue} onShowAvailability={setActiveVenue} />
             ))}
           </div>
         )}
@@ -204,11 +209,11 @@ export default function PublicBoardPage() {
         </div>
       </div>
 
-      <VenueBookingsModal
+      <WeeklyAvailabilityModal
         venue={activeVenueData}
-        startDate={startDate}
-        endDate={endDate}
         onClose={() => setActiveVenue(null)}
+        fetchSlots={fetchWeekSlots}
+        showSignInPrompt
       />
     </div>
   );
