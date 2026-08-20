@@ -74,6 +74,28 @@ export const contracts = Object.freeze({
     steps: "Array<{ tier: number, role: 'APPROVER', escalationWindowHours: number, assignedApproverId?: string | null, requireDocumentProof?: boolean }>",
   },
 
+  // Block-off periods on a venue (class/cleaning/etc). Created by an ADMIN or
+  // the last-tier APPROVER for that venue's approval chain (server-enforced
+  // in authMiddleware.js's requireVenueBlockAccess — never trust a role claim
+  // from the client, per AGENTS.md rule 4).
+  VenueBlockRequest: {
+    startAt: "datetime",
+    endAt: "datetime",
+    recurring: "boolean | undefined — defaults to false",
+    reason: "string",
+  },
+
+  VenueBlockDTO: {
+    id: "string",
+    venueId: "string",
+    startAt: "datetime",
+    endAt: "datetime",
+    recurring: "boolean",
+    reason: "string",
+    createdBy: "{ id: string, name: string }",
+    createdAt: "datetime",
+  },
+
   DelegationRequest: {
     delegateId: "string",
     startAt: "datetime",
